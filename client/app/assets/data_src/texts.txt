@@ -68,6 +68,7 @@ Check your inbox to activate it.
 Checkbox
 Checkbox label
 City
+Clone
 Close
 Closed
 Collapse
@@ -116,7 +117,6 @@ Display options alphabetically
 Download
 Download copy of the Privacy Policy
 Download the Tor Browser
-Duplicate
 Each entry must be separated with a comma.
 Earliest selectable date
 Edit
@@ -136,7 +136,6 @@ Enable simplified login
 Enable terms of service
 Enable two factor authentication
 Enabled
-Enter a name for the copy
 Enter a report
 Enter the two factor authentication code
 Enter your account recovery key to complete the password reset procedure
