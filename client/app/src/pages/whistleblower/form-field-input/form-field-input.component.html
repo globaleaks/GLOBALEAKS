@@ -12,10 +12,10 @@
             @case ('textarea') {
               <div>
                 <textarea id="{{fieldEntry()}}" [name]=fieldEntry() class="form-control" [minlength]="field().attrs.min_len.value" [maxlength]="field().attrs.max_len.value" [(ngModel)]="entry()['value']" [required]="entry().required_status" #textarea="ngModel" [attr.aria-label]="field().label" [placeholder]="field().placeholder" srcAutoExpand></textarea>
-                @if (entry()['value']) {
+                @if (entry()['value'] !== null && entry()['value'] !== undefined && entry()['value'] !== '') {
                   <div class="clearfix">
-                    @if (entry()['value'].length && field().attrs.max_len.value > 0 && (field().attrs.max_len.value - entry()['value'].length) <= 50) {
-                      <div class="float-end">{{entry()['value'].length}}/{{field().attrs.max_len.value}}
+                    @if (field().attrs.max_len.value > 0) {
+                      <div class="float-end">{{entry()['value'].toString().length}}/{{field().attrs.max_len.value}}
                       </div>
                     }
                   </div>
@@ -200,8 +200,8 @@
                       </span>
                     </div>
                   }
-                  @if (entry()['value'] && entry()['value'].length && field().attrs.max_len.value > 0 && (field().attrs.max_len.value - entry()['value']) <= 50) {
-                    <div class="float-end">{{entry()['value'].length}}/{{field().attrs.max_len.value}}
+                  @if (entry()['value'] !== null && entry()['value'] !== undefined && entry()['value'] !== '' && field().attrs.max_len.value > 0) {
+                    <div class="float-end">{{entry()['value'].toString().length}}/{{field().attrs.max_len.value}}
                     </div>
                   }
                   @if (entry().required_status && displayErrors()) {
