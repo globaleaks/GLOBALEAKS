@@ -39,12 +39,7 @@
           <div class="col-md-12">
             <div class="form-group">
               <label for="step-trigger-field-{{step().id}}" class="visually-hidden">{{ 'Trigger field' | translate }}</label>
-              <select id="step-trigger-field-{{step().id}}" name="type" class="form-select-custom" [(ngModel)]="new_trigger.field" required>
-                @for (field of parsedFields().fields; track field) {
-                  <option [value]="field.id">{{ field.label }}
-                  </option>
-                }
-              </select>
+              <src-trigger-field-select [parsedFields]="parsedFields()" labelForId="step-trigger-field-{{step().id}}" [value]="new_trigger.field" (valueChange)="new_trigger.field = $event; new_trigger.option = ''"></src-trigger-field-select>
             </div>
             @if (new_trigger.field) {
               <div class="form-group">
@@ -75,7 +70,7 @@
             <button class="btn btn-sm btn-danger" (click)="delTrigger(trigger)">
               <i class="fa-solid fa-xmark"></i>
             </button>
-            <span>{{ parsedFields().fields_by_id[trigger.field].label }}</span>: <span>{{ parsedFields().options_by_id[trigger.option].label }}</span>
+            <strong [ngbTooltip]="parsedFields().trigger_labels?.[trigger.field]?.path">{{ parsedFields().trigger_labels?.[trigger.field]?.label ?? parsedFields().fields_by_id[trigger.field].label }}</strong>: <span>{{ parsedFields().options_by_id[trigger.option].label }}</span>
             @if (trigger.sufficient) {
               <span>({{ 'Sufficient' | translate }})</span>
             }

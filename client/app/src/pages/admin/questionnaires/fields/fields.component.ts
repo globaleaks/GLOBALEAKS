@@ -22,12 +22,13 @@ import {AddFieldComponent} from "../add-field/add-field.component";
 import {AddFieldFromTemplateComponent} from "../add-field-from-template/add-field-from-template.component";
 import {OrderByPipe} from "@app/shared/pipes/order-by.pipe";
 import {TranslatePipe} from "@ngx-translate/core";
+import {TriggerFieldSelectComponent} from "@app/shared/components/trigger-field-select/trigger-field-select.component";
 
 @Component({
     selector: "src-fields",
     templateUrl: "./fields.component.html",
     standalone: true,
-    imports: [FormsModule, NgbInputDatepicker, NgbTooltipModule, AddFieldComponent, AddFieldFromTemplateComponent, DatePipe, OrderByPipe, TranslatePipe, ListItemComponent]
+    imports: [FormsModule, NgbInputDatepicker, NgbTooltipModule, AddFieldComponent, AddFieldFromTemplateComponent, DatePipe, OrderByPipe, TranslatePipe, ListItemComponent, TriggerFieldSelectComponent]
 })
 export class FieldsComponent implements OnInit {
   private authenticationService = inject(AuthenticationService);

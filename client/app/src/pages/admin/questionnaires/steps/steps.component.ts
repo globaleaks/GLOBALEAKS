@@ -53,7 +53,7 @@ export class StepsComponent implements OnInit {
     };
     this.questionnaire().steps.forEach(prune);
 
-    this.parsedFields = parsedFields;
+    this.parsedFields = this.fieldUtilities.indexTriggerFields(this.questionnaire().steps, "step", parsedFields);
   }
 
   toggleAddStep() {

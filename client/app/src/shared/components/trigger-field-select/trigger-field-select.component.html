@@ -1,0 +1,8 @@
+<ng-select [items]="items()" bindValue="id" bindLabel="label" [ngModel]="value()" (ngModelChange)="value.set($event)" [labelForId]="labelForId()" [searchable]="true" [searchFn]="search" [clearable]="false" [ariaLabel]="'Trigger field' | translate">
+  <ng-template ng-label-tmp let-item="item">
+    <span [title]="item.path">{{ item.label }}</span>
+  </ng-template>
+  <ng-template ng-option-tmp let-item="item">
+    <div [class.text-body]="item.disabled" [class.small]="item.disabled" [class.fw-bold]="item.type === 'step'" [class.text-uppercase]="item.type === 'step'" [class.fw-semibold]="item.type === 'fieldgroup'" [style.padding-left.rem]="item.depth" [title]="item.path">{{ item.title }}</div>
+  </ng-template>
+</ng-select>

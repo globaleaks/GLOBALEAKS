@@ -13,12 +13,13 @@ import {FormsModule} from "@angular/forms";
 import {ListItemComponent} from "@app/shared/components/list-item/list-item.component";
 import {StepComponent} from "../step/step.component";
 import {TranslatePipe} from "@ngx-translate/core";
+import {TriggerFieldSelectComponent} from "@app/shared/components/trigger-field-select/trigger-field-select.component";
 
 @Component({
     selector: "src-steps-list",
     templateUrl: "./steps-list.component.html",
     standalone: true,
-    imports: [FormsModule, NgbTooltipModule, StepComponent, TranslatePipe, ListItemComponent]
+    imports: [FormsModule, NgbTooltipModule, StepComponent, TranslatePipe, ListItemComponent, TriggerFieldSelectComponent]
 })
 export class StepsListComponent {
   private utilsService = inject(UtilsService);

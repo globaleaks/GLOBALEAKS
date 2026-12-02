@@ -70,11 +70,13 @@ export class QuestionsComponent implements OnInit {
   parseFields() {
     this.parsedFields = {};
     this.fields.forEach(field => {
-      this.parsedFields[field.id] = this.fieldUtilities.parseField(field, {
+      const parsedFields = this.fieldUtilities.parseField(field, {
         fields: [],
         fields_by_id: {},
         options_by_id: {}
       });
+
+      this.parsedFields[field.id] = field.type === "fieldgroup" ? this.fieldUtilities.indexTriggerFields([field], "fieldgroup", parsedFields) : parsedFields;
     });
   }
 

@@ -1,6 +1,7 @@
 import {Injectable} from "@angular/core";
 import {Option, WhistleblowerIdentity} from "@app/models/app/shared-public-model";
 import {ParsedFields} from "@app/models/component-model/parsedFields";
+import {TriggerEntry, TriggerLabel} from "@app/models/component-model/trigger-field";
 import {Answers} from "@app/models/receiver/receiver-tip-data";
 import {Step} from "@app/models/resolvers/questionnaire-model";
 import {Children} from "@app/models/whistleblower/wb-tip-data";
@@ -288,6 +289,68 @@ export class FieldUtilitiesService {
         this.parseField(childField, parsedFields);
       });
     }
+
+    return parsedFields;
+  }
+
+  indexTriggerFields(roots: any[], rootType: "step" | "fieldgroup", parsedFields: ParsedFields): ParsedFields {
+    const entries: TriggerEntry[] = [];
+    const labels: Record<string, TriggerLabel> = {};
+    const canTrigger = (field: any) => field.id in parsedFields.fields_by_id;
+    const nameOf = (item: any) => (item.label || "").trim();
+    const shortId = (id: string) => "[" + id.substring(0, 8) + "]";
+
+    const walk = (container: any, type: "step" | "fieldgroup", position: number, depth: number, path: string[], parent: string): string[] => {
+      const name = nameOf(container) || (type === "step" ? String(position) : "");
+      const header: TriggerEntry = {type: type, id: container.id, title: name, depth: depth, fields: []};
+      const children = [...(container.children || [])].sort((a: any, b: any) => (a.y - b.y) || (a.x - b.x));
+      const containerPath = name ? [...path, name] : path;
+      const closest = name || parent;
+      const childDepth = name && type === "fieldgroup" ? depth + 1 : depth;
+
+      const titles: Record<string, number> = {};
+      children.filter(canTrigger).forEach((field: any) => titles[nameOf(field)] = (titles[nameOf(field)] || 0) + 1);
+
+      const start = entries.length;
+      if (name) {
+        entries.push(header);
+      }
+
+      for (const child of children) {
+        if (canTrigger(child)) {
+          const title = nameOf(child);
+          const label = !title ? shortId(child.id) : titles[title] > 1 ? title + " " + shortId(child.id) : title;
+
+          entries.push({type: "field", id: child.id, title: label, depth: childDepth, fields: []});
+          labels[child.id] = {
+            label: closest ? label + " (" + closest + ")" : label,
+            path: [...containerPath, label].join(" › ")
+          };
+          header.fields.push(child.id);
+        } else if (child.type === "fieldgroup") {
+          header.fields.push(...walk(child, "fieldgroup", 0, childDepth, containerPath, closest));
+        }
+      }
+
+      if (!header.fields.length) {
+        entries.length = start;
+      }
+
+      return header.fields;
+    };
+
+    roots.forEach((root, index) => walk(root, rootType, index + 1, 0, [], ""));
+
+    const counts: Record<string, number> = {};
+    Object.values(labels).forEach(label => counts[label.label] = (counts[label.label] || 0) + 1);
+    Object.keys(labels).forEach(id => {
+      if (counts[labels[id].label] > 1 && !labels[id].label.includes(shortId(id))) {
+        labels[id].label += " " + shortId(id);
+      }
+    });
+
+    parsedFields.trigger_entries = entries;
+    parsedFields.trigger_labels = labels;
 
     return parsedFields;
   }

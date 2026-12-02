@@ -360,14 +360,7 @@
           <div>
             <div class="form-group">
               <label for="field-new-trigger-field-{{field().id}}" class="visually-hidden">{{ 'Trigger field' | translate }}</label>
-              <select id="field-new-trigger-field-{{field().id}}" name="type" class="form-select-custom" [(ngModel)]="new_trigger.field" required>
-                @for (triggerField of parsedFields().fields; track triggerField) {
-                  @if (triggerField.id !== field().id) {
-                    <option [value]="triggerField.id">{{triggerField.label}}
-                    </option>
-                  }
-                }
-              </select>
+              <src-trigger-field-select [parsedFields]="parsedFields()" [excludeId]="field().id" labelForId="field-new-trigger-field-{{field().id}}" [value]="new_trigger.field" (valueChange)="new_trigger.field = $event; new_trigger.option = ''"></src-trigger-field-select>
             </div>
             @if (new_trigger.field) {
               <div class="form-group">
@@ -398,7 +391,7 @@
             <button class="btn btn-sm btn-danger" (click)="delTrigger(trigger)">
               <i class="fa-solid fa-xmark"></i>
             </button>
-            <span>{{parsedFields().fields_by_id[trigger.field].label}}</span>: <span>{{parsedFields().options_by_id[trigger.option].label}}</span>
+            <strong [ngbTooltip]="parsedFields().trigger_labels?.[trigger.field]?.path">{{ parsedFields().trigger_labels?.[trigger.field]?.label ?? parsedFields().fields_by_id[trigger.field].label }}</strong>: <span>{{parsedFields().options_by_id[trigger.option].label}}</span>
             @if (trigger.sufficient) {
               <span>( <span>{{'Sufficient'|translate}}</span>) </span>
             }
