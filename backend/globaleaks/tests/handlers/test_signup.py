@@ -108,6 +108,78 @@ class TestSignup(helpers.TestHandler):
         yield self.assertFailure(handler.post(), errors.ForbiddenOperation)
 
 
+class TestSignupSubdomainCheck(helpers.TestHandler):
+    _handler = signup.SignupSubdomainCheck
+
+    @inlineCallbacks
+    def _enable_signup(self):
+        yield tw(db_set_config_variable, 1, 'enable_signup', True)
+        yield tw(db_set_config_variable, 1, 'signup_request_subdomain', True)
+
+    def test_post_with_signup_disabled(self):
+        handler = self.request({'subdomain': 'anac'})
+        return self.assertFailure(handler.post(), errors.ForbiddenOperation)
+
+    @inlineCallbacks
+    def test_post_with_subdomain_not_requested(self):
+        yield tw(db_set_config_variable, 1, 'enable_signup', True)
+        yield tw(db_set_config_variable, 1, 'signup_request_subdomain', False)
+
+        handler = self.request({'subdomain': 'anac'})
+        yield self.assertFailure(handler.post(), errors.ForbiddenOperation)
+
+    @inlineCallbacks
+    def test_post_available(self):
+        yield self._enable_signup()
+
+        handler = self.request({'subdomain': 'anac'})
+        response = yield handler.post()
+        self.assertTrue(response['available'])
+
+    @inlineCallbacks
+    def test_post_used_by_existing_tenant(self):
+        yield self._enable_signup()
+
+        yield tenant.create({'active': True, 'profile': 'default',
+                             'name': 'existing', 'subdomain': 'anac'})
+
+        handler = self.request({'subdomain': 'anac'})
+        response = yield handler.post()
+        self.assertFalse(response['available'])
+
+    @inlineCallbacks
+    def test_post_used_by_root_hostname(self):
+        yield self._enable_signup()
+        yield tw(db_set_config_variable, 1, 'rootdomain', 'example.org')
+        yield tw(db_set_config_variable, 1, 'hostname', 'www.example.org')
+
+        handler = self.request({'subdomain': 'www'})
+        response = yield handler.post()
+        self.assertFalse(response['available'])
+
+    @inlineCallbacks
+    def test_post_with_pending_registration(self):
+        yield self._enable_signup()
+        yield tw(db_set_config_variable, 1, 'signup_auto_authorize', False)
+
+        yield self.request(dict(self.dummy_signup), handler_cls=signup.Signup).post()
+
+        handler = self.request({'subdomain': self.dummy_signup['subdomain']})
+        response = yield handler.post()
+        self.assertTrue(response['available'])
+
+    @inlineCallbacks
+    def test_post_used_by_activated_registration(self):
+        yield self._enable_signup()
+        yield tw(db_set_config_variable, 1, 'signup_auto_authorize', True)
+
+        yield self.request(dict(self.dummy_signup), handler_cls=signup.Signup).post()
+
+        handler = self.request({'subdomain': self.dummy_signup['subdomain']})
+        response = yield handler.post()
+        self.assertFalse(response['available'])
+
+
 class TestSignupWithInvitation(helpers.TestHandler):
     _handler = signup.Signup
 

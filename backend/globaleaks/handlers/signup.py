@@ -5,7 +5,7 @@ from globaleaks.db import db_refresh_tenant_cache
 from globaleaks.handlers.admin.invite import INVITE_EXPIRATION
 from globaleaks.handlers.admin.node import db_admin_serialize_node
 from globaleaks.handlers.admin.notification import db_get_notification
-from globaleaks.handlers.admin.tenant import db_create as db_create_tenant, db_wizard
+from globaleaks.handlers.admin.tenant import db_create as db_create_tenant, db_subdomain_in_use, db_wizard
 from globaleaks.handlers.admin.user import db_get_users
 from globaleaks.handlers.admin.user_profile import db_resolve_default_user_profile
 from globaleaks.handlers.base import BaseHandler
@@ -45,6 +45,61 @@ def db_verify_signup_token(session, tid, bearer_token):
                                            idp_config['signup_idp_client_id'])
     except Exception:
         raise errors.ForbiddenOperation
+
+
+def db_get_pending_signup_tids(session, subdomain):
+    """
+    Return the IDs of the tenants of the registrations for a subdomain still not activated
+
+    :param session: An ORM session
+    :param subdomain: The requested subdomain
+    :return: The list of the tenant IDs
+    """
+    if not subdomain:
+        return []
+
+    return [tid for (tid,) in session.query(models.Tenant.id).filter(
+        models.Subscriber.subdomain == subdomain,
+        models.Subscriber.activation_token.isnot(None),
+        models.Tenant.id == models.Subscriber.tid
+    ).all()]
+
+
+def db_signup_subdomain_in_use(session, subdomain):
+    """
+    Return whether a subdomain is not available for a new registration
+
+    :param session: An ORM session
+    :param subdomain: The requested subdomain
+    :return: True if the subdomain is already in use
+    """
+    if not subdomain:
+        return False
+
+    config = ConfigFactory(session, 1)
+
+    if subdomain + "." + config.get_val('rootdomain') == config.get_val('hostname'):
+        return True
+
+    return db_subdomain_in_use(session, subdomain,
+                               excluded_tids=db_get_pending_signup_tids(session, subdomain))
+
+
+@transact
+def signup_subdomain_check(session, subdomain):
+    """
+    Transaction checking the availability of a subdomain for a new registration
+
+    :param session: An ORM session
+    :param subdomain: The requested subdomain
+    :return: The availability of the subdomain
+    """
+    config = ConfigFactory(session, 1)
+
+    if not config.get_val('enable_signup') or not config.get_val('signup_request_subdomain'):
+        raise errors.ForbiddenOperation
+
+    return {'available': not db_signup_subdomain_in_use(session, subdomain)}
 
 
 @transact
@@ -123,7 +178,7 @@ def signup(session, request, language, bearer_token=None):
         elif not request[key]:
             raise errors.InputValidationError
 
-    if request['subdomain'] and request['subdomain'] + "." + config.get_val('rootdomain') == config.get_val('hostname'):
+    if db_signup_subdomain_in_use(session, request['subdomain']):
         raise errors.ForbiddenOperation
 
     activation_token = generateRandomKey()
@@ -135,13 +190,7 @@ def signup(session, request, language, bearer_token=None):
 
     # Delete the tenants created for the same subdomain that have still not been activated
     # Ticket reference: https://github.com/globaleaks/globaleaks-whistleblowing-software/issues/2640
-    tids = []
-    if request['subdomain']:
-        tids = [tid for (tid,) in session.query(models.Tenant.id).filter(
-            models.Subscriber.subdomain == request['subdomain'],
-            models.Subscriber.activation_token.isnot(None),
-            models.Tenant.id == models.Subscriber.tid
-        ).all()]
+    tids = db_get_pending_signup_tids(session, request['subdomain'])
 
     db_forget_exchanges(session, tids)
     db_del(session, models.Tenant, models.Tenant.id.in_(tids))
@@ -424,6 +473,19 @@ class Signup(BaseHandler):
         request['token'] = token
 
         return signup(request, self.request.language, extract_bearer_token(self.request))
+
+
+class SignupSubdomainCheck(BaseHandler):
+    """
+    Signup handler responsible of checking the availability of a subdomain
+    """
+    check_roles = 'any'
+    root_tenant_only = True
+
+    def post(self):
+        request = self.validate_request(self.request.content.read(), requests.SignupSubdomainDesc)
+
+        return signup_subdomain_check(request['subdomain'])
 
 
 class SignupActivation(BaseHandler):

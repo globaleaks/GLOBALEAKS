@@ -68,6 +68,7 @@ ROUTES_OPEN_TO_ANYONE = {
     "security.SecuritytxtHandler",
     "signup.Signup",
     "signup.SignupActivation",
+    "signup.SignupSubdomainCheck",
     "sitemap.SitemapHandler",
     "support.SupportHandler",
     "user.reset_password.PasswordResetHandler",

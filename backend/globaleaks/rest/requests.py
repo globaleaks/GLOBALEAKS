@@ -637,6 +637,10 @@ SignupDesc = {
     'tos2': bool
 }
 
+SignupSubdomainDesc = {
+    'subdomain': subdomain_regexp
+}
+
 TenantInviteDesc = {
     'organization_name': str,
     'email': email_regexp,

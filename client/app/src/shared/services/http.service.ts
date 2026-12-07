@@ -174,6 +174,10 @@ export class HttpService {
     return this.httpClient.post<void>("api/signup", param, headers ? {headers} : {});
   }
 
+  requestSignupSubdomainCheck(param: string): Observable<{available: boolean}> {
+    return this.httpClient.post<{available: boolean}>("api/signup/subdomain", param);
+  }
+
   requestSignupInvite(token: string): Observable<{organization_name: string; organization_email: string; expiration_date: string}> {
     return this.httpClient.get<{organization_name: string; organization_email: string; expiration_date: string}>("api/invites/" + token);
   }

@@ -6,6 +6,7 @@ import {FormsModule} from "@angular/forms";
 import {NgbTooltipModule} from "@ng-bootstrap/ng-bootstrap";
 import {NgClass} from "@angular/common";
 import {SubdomainValidatorDirective} from "@app/shared/directive/subdomain-validator.directive";
+import {SubdomainAvailabilityValidatorDirective} from "@app/shared/directive/subdomain-availability-validator.directive";
 import {DisableCcpDirective} from "@app/shared/directive/disable-ccp.directive";
 import {TosComponent} from "../tos/tos.component";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -14,7 +15,7 @@ import {TranslatePipe} from "@ngx-translate/core";
     selector: "src-signupdefault",
     templateUrl: "./signupdefault.component.html",
     standalone: true,
-    imports: [FormsModule, NgbTooltipModule, NgClass, SubdomainValidatorDirective, DisableCcpDirective, TosComponent, TranslatePipe]
+    imports: [FormsModule, NgbTooltipModule, NgClass, SubdomainValidatorDirective, SubdomainAvailabilityValidatorDirective, DisableCcpDirective, TosComponent, TranslatePipe]
 })
 export class SignupdefaultComponent implements OnInit, OnChanges {
   protected appDataService = inject(AppDataService);

@@ -23,9 +23,14 @@
             <span class="text-danger" ngbTooltip="{{'This field is mandatory' | translate}}">*</span>
           </label>
           <div class="input-group">
-            <input id="signup-subdomain" name="subdomain" class="form-control" [(ngModel)]="signup.subdomain" (ngModelChange)="subdomainEdited = true" type="text" maxlength="40" srcSubdomainValidator required>
+            <input id="signup-subdomain" #subdomain="ngModel" name="subdomain" class="form-control" [(ngModel)]="signup.subdomain" (ngModelChange)="subdomainEdited = true" [class.is-invalid]="subdomain.errors?.['subdomainAvailabilityValidator']" type="text" maxlength="40" srcSubdomainValidator srcSubdomainAvailabilityValidator required>
             <span class="input-group-text">.{{appDataService.public.node.rootdomain}}</span>
           </div>
+          @if (subdomain.errors?.['subdomainAvailabilityValidator']) {
+            <div class="text-danger">
+              <span>{{'Address not available'|translate}}</span>
+            </div>
+          }
         </div>
       </div>
     }
@@ -134,7 +139,7 @@
   <src-tos [signup]="signup" [signupform]="signupform"></src-tos>
   <div class="row">
     <div class="col-md-12">
-      <button class="ButtonNext btn btn-primary" type="submit" [disabled]="idpRequired && !idpAuthenticated" (click)="(validated = true) && !signupform.invalid && complete.emit()">
+      <button class="ButtonNext btn btn-primary" type="submit" [disabled]="(idpRequired && !idpAuthenticated) || signupform.pending || signupform.controls['subdomain']?.errors?.['subdomainAvailabilityValidator']" (click)="(validated = true) && !signupform.invalid && complete.emit()">
         <i class="fa-solid fa-check"></i>
         <span>{{'Proceed'|translate}}</span>
       </button>

@@ -204,6 +204,7 @@ api_spec = [
     # Signup
     ('/api/signup', signup.Signup),
     ('/api/signup', signup.SignupActivation, r'/api/signup/([a-zA-Z0-9_\-]{64})'),
+    ('/api/signup/subdomain', signup.SignupSubdomainCheck),
 
     ('/api/admin/invites', admin.invite.InvitesCollection),
     ('/api/admin/invites', admin.invite.AdminInviteInstance, r'/api/admin/invites/' + uuid_regexp),
