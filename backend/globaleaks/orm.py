@@ -1,10 +1,12 @@
 import random
-import time
 import sqlite3
+import threading
+import time
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import __version__ as sqlalchemy_version, create_engine, event
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool, QueuePool
 
 from twisted.internet import reactor
 from twisted.internet.threads import deferToThreadPool
@@ -16,6 +18,21 @@ _ORM_DEBUG = False
 _ORM_DB_URI = "sqlite:///:memory:"
 _ORM_THREAD_POOL = None
 _ORM_TRANSACTION_RETRIES = 20
+
+# The engines of get_session, one per database: their connections are reused
+# by the following transactions
+_ENGINES = {}
+_ENGINES_LOCK = threading.Lock()
+
+# The connections kept open, as the threads always running in the ORM thread
+# pool: each one keeps its page cache (PRAGMA cache_size). Further connections
+# are opened when needed and closed after use, without limits, so that no
+# transaction waits for a connection.
+_POOL_SIZE = 4
+
+# The connections are reused with SQLAlchemy 1.4 and later; with the previous
+# versions every session opens its own engine and connection
+POOLED = tuple(int(x) for x in sqlalchemy_version.split('.')[:2]) >= (1, 4)
 
 
 SQLITE_DELETE=9
@@ -40,11 +57,25 @@ def get_db_uri():
     return _ORM_DB_URI
 
 
-def get_engine(db_uri=None, foreign_keys=True, orm_lockdown=True):
+def get_engine(db_uri=None, foreign_keys=True, orm_lockdown=True, pooled=False):
+    """
+    :param pooled: Keep the connections open to be reused, by any thread
+    """
     if db_uri is None:
         db_uri = get_db_uri()
 
-    engine = create_engine(db_uri, connect_args={'timeout': 30}, echo=_ORM_DEBUG)
+    kwargs = {}
+    connect_args = {'timeout': 30}
+    if pooled and ':memory:' not in db_uri:
+        if sqlite3.threadsafety != 0:
+            # A connection is used by a thread at a time; when returned to
+            # the pool its transaction is rolled back, releasing its locks
+            connect_args['check_same_thread'] = False
+            kwargs = {'poolclass': QueuePool, 'pool_size': _POOL_SIZE, 'max_overflow': -1}
+        else:
+            kwargs = {'poolclass': NullPool}
+
+    engine = create_engine(db_uri, connect_args=connect_args, echo=_ORM_DEBUG, **kwargs)
 
     def authorizer_callback(action, table, column, sql_location, ignore):
         if action in [SQLITE_DELETE,
@@ -88,8 +119,36 @@ def get_engine(db_uri=None, foreign_keys=True, orm_lockdown=True):
     return engine
 
 
+def _get_shared_engine(db_uri, foreign_keys):
+    key = (db_uri or get_db_uri(), foreign_keys)
+
+    with _ENGINES_LOCK:
+        engine = _ENGINES.get(key)
+        if engine is None:
+            engine = _ENGINES[key] = get_engine(key[0], foreign_keys, pooled=True)
+
+    return engine
+
+
+def dispose_engines():
+    """
+    Close the connections kept open by the engines of get_session: to be
+    called when the database file is replaced (e.g. by a migration), as the
+    open connections would keep using the previous file.
+    """
+    with _ENGINES_LOCK:
+        engines = list(_ENGINES.values())
+        _ENGINES.clear()
+
+    for engine in engines:
+        engine.dispose()
+
+
 def get_session(db_uri=None, foreign_keys=True):
-    return sessionmaker(bind=get_engine(db_uri, foreign_keys))()
+    if not POOLED:
+        return sessionmaker(bind=get_engine(db_uri, foreign_keys))()
+
+    return sessionmaker(bind=_get_shared_engine(db_uri, foreign_keys))()
 
 
 

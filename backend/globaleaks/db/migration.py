@@ -19,7 +19,7 @@ from globaleaks.db.appdata import load_appdata, db_load_defaults
 from globaleaks.orm import db_log
 from globaleaks.db.migrations.recover_receipts import db_mark_invalidated_receipts
 
-from globaleaks.orm import get_engine, get_session, make_db_uri
+from globaleaks.orm import dispose_engines, get_engine, get_session, make_db_uri
 from globaleaks.models import config, Base, Model
 from globaleaks.settings import Settings
 from globaleaks.utils.fs import srm
@@ -246,6 +246,10 @@ def perform_migration(version):
         # in case of success first copy the new migrated db, then as last action delete the original db file
         shutil.move(new_db_file, db_file)
     finally:
+        # The open connections would keep using the replaced database file
+        # and the removed temporary ones
+        dispose_engines()
+
         # Always cleanup the temporary directory used for the migration
         for f in os.listdir(tmpdir):
             srm(os.path.join(tmpdir, f))

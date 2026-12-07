@@ -152,6 +152,9 @@ def init_state():
 
     Settings.eval_paths()
 
+    # The database file of the previous test is removed
+    orm.dispose_engines()
+
     if os.path.exists(Settings.working_path):
         shutil.rmtree(Settings.working_path)
 

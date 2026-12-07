@@ -11,7 +11,7 @@ import shutil
 from twisted.trial import unittest
 
 from globaleaks import DATABASE_VERSION, FIRST_DATABASE_VERSION_SUPPORTED
-from globaleaks.db import update_db
+from globaleaks.db import get_db_file, update_db
 from globaleaks.settings import Settings
 from globaleaks.tests import helpers
 
@@ -34,6 +34,9 @@ class TestMigrationRoutines(unittest.TestCase):
         getattr(self, f'postconditions_{version}', lambda: None)()
 
         self.assertNotEqual(ret, -1)
+
+        # the connections opened on the replaced database file are not reused
+        self.assertEqual(get_db_file(Settings.working_path)[0], DATABASE_VERSION)
 
 
 def test(path, version):
