@@ -20,7 +20,7 @@
 </ng-template>
 @if (filterType === 'select') {
   <span class="dropdown-multi-select-container ms-1" tabindex="-1" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
-    <button type="button" class="icon-action" [attr.id]="'filter-' + filter" [ngClass]="{ 'filter-active': state.isFiltered(filter) }" (click)="state.toggleFilter(filter);$event.stopPropagation();"><i class="fa-solid fa-filter" aria-hidden="true"></i></button>
+    <button type="button" class="icon-action" [attr.id]="'filter-' + filter" [attr.aria-label]="('Filters' | translate) + ': ' + label" [attr.aria-expanded]="state.openFilter === filter" [ngClass]="{ 'filter-active': state.isFiltered(filter) }" (click)="state.toggleFilter(filter);$event.stopPropagation();"><i class="fa-solid fa-filter" aria-hidden="true"></i></button>
     <span [class.d-none]="state.openFilter !== filter" tabindex="-1" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
       <ng-multiselect-dropdown [class.dropdown-visible]="state.openFilter === filter" [settings]="dropdownSettings" [data]="options" [ngModel]="state.selections[filter]" (ngModelChange)="state.setSelection(filter, $event)"></ng-multiselect-dropdown>
     </span>
@@ -28,7 +28,7 @@
 }
 @if (filterType === 'daterange') {
   <span class="ngb-datepicker-container ms-1" tabindex="-1" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
-    <button type="button" class="icon-action" [attr.id]="'filter-' + filter" [ngClass]="{ 'filter-active': state.isFiltered(filter) }" (click)="state.toggleFilter(filter);$event.stopPropagation();"><i class="fa-solid fa-calendar" aria-hidden="true"></i></button>
+    <button type="button" class="icon-action" [attr.id]="'filter-' + filter" [attr.aria-label]="('Filters' | translate) + ': ' + label" [attr.aria-expanded]="state.openFilter === filter" [ngClass]="{ 'filter-active': state.isFiltered(filter) }" (click)="state.toggleFilter(filter);$event.stopPropagation();"><i class="fa-solid fa-calendar" aria-hidden="true"></i></button>
     <div [hidden]="state.openFilter !== filter" tabindex="-1" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
       <src-date-selector class="position-absolute d-block" [currentDates]="null" (emitDateSelection)="state.setRange(filter, $event)" (closed)="state.toggleFilter(filter)"></src-date-selector>
     </div>

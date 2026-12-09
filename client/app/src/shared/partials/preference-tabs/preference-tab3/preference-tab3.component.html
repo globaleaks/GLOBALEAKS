@@ -1,4 +1,4 @@
-<app-paginated-interface [mode]="'table'" [items]="table.result" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
+<app-paginated-interface class="rows-as-cards" [mode]="'table'" [items]="table.result" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
   <ng-template #header>
     <tr>
       <th scope="col" appTableHeader [state]="table" [label]="'Date' | translate" sortBy="date" filter="date"></th>
@@ -9,14 +9,14 @@
   </ng-template>
   <ng-template #content let-data="item">
     <tr>
-      <td>{{ data.date | date:'dd-MM-yyyy HH:mm' }}</td>
-      <td>
+      <td [attr.data-label]="'Date' | translate">{{ data.date | date:'dd-MM-yyyy HH:mm' }}</td>
+      <td [attr.data-label]="'Type' | translate">
         <span class="badge bg-light text-dark">
           <span [class]="getTypeDotColor(data.type)"><i class="fa-solid fa-circle" aria-hidden="true"></i></span> <span>{{ data.type }}</span>
         </span>
       </td>
-      <td>{{ data.username }}</td>
-      <td>{{ data.object_id }}</td>
+      <td [attr.data-label]="'Username' | translate">{{ data.username }}</td>
+      <td [attr.data-label]="'Object' | translate">{{ data.object_id }}</td>
     </tr>
   </ng-template>
 </app-paginated-interface>

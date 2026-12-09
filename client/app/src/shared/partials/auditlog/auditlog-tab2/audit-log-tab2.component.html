@@ -1,4 +1,4 @@
-<app-paginated-interface [mode]="'table'" [items]="table.result" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
+<app-paginated-interface class="rows-as-cards" [mode]="'table'" [items]="table.result" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
   <ng-template #header>
     <tr>
       <th scope="col" appTableHeader [state]="table" [label]="'ID' | translate"></th>
@@ -12,16 +12,16 @@
   </ng-template>
   <ng-template #content let-data="item" let-index="index">
     <tr>
-      <td>{{data.id}}</td>
-      <td>{{data.username}}</td>
-      <td>{{data.role}}</td>
-      <td>{{data.name}}</td>
-      <td>
+      <td [attr.data-label]="'ID' | translate">{{data.id}}</td>
+      <td [attr.data-label]="'Username' | translate">{{data.username}}</td>
+      <td [attr.data-label]="'Role' | translate">{{data.role}}</td>
+      <td [attr.data-label]="'Name' | translate">{{data.name}}</td>
+      <td data-label="2FA">
         @if (data.two_factor) {<i class="fa-solid fa-xmark"></i>}
         @if (!data.two_factor) {<i class="fa-solid fa-check"></i>}
       </td>
-      <td>{{data.creation_date | date:'dd-MM-yyyy HH:mm'}}</td>
-      <td>{{data.last_login | date:'dd-MM-yyyy HH:mm'}}</td>
+      <td [attr.data-label]="'Creation date' | translate">{{data.creation_date | date:'dd-MM-yyyy HH:mm'}}</td>
+      <td [attr.data-label]="'Last access' | translate">{{data.last_login | date:'dd-MM-yyyy HH:mm'}}</td>
     </tr>
   </ng-template>
 </app-paginated-interface>

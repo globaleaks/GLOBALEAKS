@@ -4,7 +4,7 @@
       <span class="fw-bold">ID:</span>
       <span>{{tipService().tip.id}}</span>
     </div>
-    <table class="table table-borderless">
+    <table class="table table-borderless tip-info-table">
       <thead>
         <tr>
           @if (authenticationService.session?.role === 'receiver' || appDataService.public.contexts.length > 1) {
@@ -78,24 +78,24 @@
           }
           @if (!loading()) {
             @if (authenticationService.session?.role === 'receiver' || appDataService.public.contexts.length > 1) {
-              <td class="TipInfoContext">
+              <td class="TipInfoContext" [attr.data-label]="'Channel' | translate">
                 @if (tipService().tip.context) {
                   {{tipService().tip.context.name}}
                 }
               </td>
             }
             @if (authenticationService.session?.role === 'receiver') {
-              <td class="TipInfoID">
+              <td class="TipInfoID" [attr.data-label]="'ID' | translate">
                 {{tipService().tip.progressive}}
               </td>
             }
-            <td class="TipInfoCreationDate">{{tipService().tip.creation_date | date:'dd-MM-yyyy HH:mm'}}</td>
+            <td class="TipInfoCreationDate" [attr.data-label]="'Date' | translate">{{tipService().tip.creation_date | date:'dd-MM-yyyy HH:mm'}}</td>
             @if (isExchange()) {
-              <td class="TipInfoTransmissionFrom">{{ exchange()?.from_tenant_name }}</td>
-              <td class="TipInfoTransmissionTo">{{ exchange()?.to_tenant_name }}</td>
+              <td class="TipInfoTransmissionFrom" [attr.data-label]="'From' | translate">{{ exchange()?.from_tenant_name }}</td>
+              <td class="TipInfoTransmissionTo" [attr.data-label]="'To' | translate">{{ exchange()?.to_tenant_name }}</td>
             }
-            <td class="TipInfoUpdateDate">{{tipService().tip.update_date | date:'dd-MM-yyyy HH:mm'}}</td>
-            <td class="TipInfoExpirationDate">
+            <td class="TipInfoUpdateDate" [attr.data-label]="'Last update' | translate">{{tipService().tip.update_date | date:'dd-MM-yyyy HH:mm'}}</td>
+            <td class="TipInfoExpirationDate" [attr.data-label]="'Expiration date' | translate">
               @if (!utilsService.isNever(tipService().tip.expiration_date)) {
                 <span>{{tipService().tip.expiration_date | date:'dd-MM-yyyy HH:mm'}}</span>
               }
@@ -104,7 +104,7 @@
               }
             </td>
             @if (authenticationService.session?.role === 'receiver' && ownsReport()) {
-              <td class="TipInfoReminderDate">
+              <td class="TipInfoReminderDate" [attr.data-label]="'Reminder date' | translate">
                 @if (!utilsService.isNever(tipService().tip.reminder_date)) {
                   <span>
                     <span>{{tipService().tip.reminder_date | date:'dd-MM-yyyy'}}</span>
@@ -119,7 +119,7 @@
               </td>
             }
             @if (authenticationService.session?.role === 'receiver') {
-              <td class="TipInfoLastAccess">
+              <td class="TipInfoLastAccess" [attr.data-label]="'Read receipt' | translate">
                 @if (counterpartHasReadLastUpdate()) {
                   <span ngbTooltip="{{'The other party has already read the last update' | translate}} ({{counterpartLastAccess() | date:'dd-MM-yyyy HH:mm'}})"><i class="fa-solid fa-check"></i></span>
                 } @else {
@@ -129,7 +129,7 @@
               </td>
             }
             @if (authenticationService.session?.role === 'receiver' && !isExchange()) {
-              <td class="TipInfoConnection">
+              <td class="TipInfoConnection" [attr.data-label]="'Tor' | translate">
                 @if (tipService().tip.tor) {
                   <i class="fa-solid fa-check"></i>
                 }
@@ -138,7 +138,7 @@
                 }
               </td>
             }
-            <td class="TipInfoSubmissionStatus">
+            <td class="TipInfoSubmissionStatus" [attr.data-label]="'Status' | translate">
               @if (hasRequestStatus()) {
                 {{ requestStatusLabel() | translate }}
               } @else {
@@ -146,7 +146,7 @@
               }
             </td>
             @if (authenticationService.session?.role === 'receiver' && appDataService.public.node.enable_scoring_system) {
-              <td class="TipInfoScore">
+              <td class="TipInfoScore" [attr.data-label]="'Score' | translate">
                 @switch (tipService().tip.score) {
                   @case (0) {
                     <span>-</span>

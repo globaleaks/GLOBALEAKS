@@ -2,9 +2,9 @@
   <div class="reveal" [class]="['report-status-' + tip.status, 'report-substatus-' + tip.substatus]">
     <div id="Toolbar" class="row">
       <div class="col-md-12">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
           <!-- Left side - All main actions -->
-          <div class="d-flex align-items-center gap-1">
+          <div class="d-flex flex-wrap align-items-center gap-1">
             <!-- Navigation and primary actions -->
             <a id="link-tiplist" [routerLink]="backLink()" ngbTooltip="{{'Back' | translate}}"
               class="btn btn-outline-secondary" [attr.aria-label]="'Back' | translate">
@@ -18,7 +18,7 @@
             }
             @if (canSetReminder()) {
               <button id="tip-action-reminder" type="button" (click)="setReminder()"
-                ngbTooltip="{{'Set a reminder' | translate}}" class="btn btn-outline-secondary">
+                ngbTooltip="{{'Set a reminder' | translate}}" class="btn btn-outline-secondary" [attr.aria-label]="'Set a reminder' | translate">
                 <i class="fa-solid" [class.fa-bell]="!utils.isNever(tip.reminder_date)" [class.fa-bell-slash]="tip && utils.isNever(tip.reminder_date)" [class.text-warning]="tip && utils.isDatePassed(tip.reminder_date)"></i>
               </button>
             }
@@ -41,7 +41,7 @@
             @if (preferencesService.dataModel.profile.permissions.can_grant_access_to_reports || preferencesService.dataModel.profile.permissions.can_transfer_access_to_reports) {
               <div id="usersDropdown" class="btn-group" ngbDropdown placement="bottom-left">
                 <button id="usersDropdownButton" class="btn btn-outline-secondary dropdown-toggle" type="button" ngbDropdownToggle
-                  ngbTooltip="{{'Users' | translate}}">
+                  ngbTooltip="{{'Users' | translate}}" [attr.aria-label]="'Users' | translate">
                   <i class="fa-solid fa-users"></i>
                 </button>
                 <div class="dropdown-menu" ngbDropdownMenu aria-labelledby="usersDropdownButton">
@@ -65,7 +65,7 @@
             @if (hasActions()) {
             <div id="actionsDropdown" class="btn-group" ngbDropdown placement="bottom-left">
               <button id="actionsDropdownButton" class="btn btn-outline-secondary dropdown-toggle" type="button" ngbDropdownToggle
-                ngbTooltip="{{'Options' | translate}}">
+                ngbTooltip="{{'Options' | translate}}" [attr.aria-label]="'Options' | translate">
                 <i class="fa-solid fa-gear"></i>
               </button>
               <div class="dropdown-menu" ngbDropdownMenu aria-labelledby="actionsDropdownButton">
@@ -125,7 +125,7 @@
           </div>
 
           <!-- Right side - Export, Logs, and Refresh only -->
-          <div id="TipToolbar" class="d-flex align-items-center gap-1">
+          <div id="TipToolbar" class="d-flex flex-wrap align-items-center gap-1 ms-auto">
             <!-- Export Dropdown -->
             <div id="exportDropdown" class="btn-group" ngbDropdown placement="bottom-right">
               <button id="exportDropdownButton" class="btn btn-outline-secondary dropdown-toggle" type="button" ngbDropdownToggle
@@ -236,24 +236,29 @@
           <div srcCollapsiblePanel id="TipCommunicationsBox" class="card" [collapsed]="communicationsCollapsed" [label]="'Communications with other organizations' | translate" (panelToggle)="communicationsCollapsed = !communicationsCollapsed">
             @if (!communicationsCollapsed) {
               <div class="card-body">
-                <table class="table table-hover">
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'Date' | translate }}</th>
-                      <th scope="col">{{ 'Destination' | translate }}</th>
-                      <th scope="col">{{ 'Status' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (entry of tip.exchanges; track entry) {
-                      <tr [class.tip-action-open]="canOpenExchangedReport(entry)" [attr.role]="canOpenExchangedReport(entry) ? 'button' : null" (click)="canOpenExchangedReport(entry) && openExchangedReport(entry.id)">
-                        <td>{{ entry.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
-                        <td>{{ entry.tenant_name }}</td>
-                        <td>{{ entry.status | translate }}</td>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th scope="col">{{ 'Date' | translate }}</th>
+                        <th scope="col">{{ 'Destination' | translate }}</th>
+                        <th scope="col">{{ 'Status' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (entry of tip.exchanges; track entry) {
+                        <tr [class.tip-action-open]="canOpenExchangedReport(entry)" [attr.role]="canOpenExchangedReport(entry) ? 'button' : null" [attr.tabindex]="canOpenExchangedReport(entry) ? 0 : null"
+                          (click)="canOpenExchangedReport(entry) && openExchangedReport(entry.id)"
+                          (keydown.enter)="canOpenExchangedReport(entry) && openExchangedReport(entry.id)"
+                          (keydown.space)="$event.preventDefault(); canOpenExchangedReport(entry) && openExchangedReport(entry.id)">
+                          <td>{{ entry.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
+                          <td>{{ entry.tenant_name }}</td>
+                          <td>{{ entry.status | translate }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               </div>
             }
           </div>

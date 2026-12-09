@@ -35,7 +35,7 @@
         <div id="ContentBox">
           <div class="row">
             @if (appConfig.sidebar && showSidebar && !isPhone()) {
-              <div id="Sidebar" class="col-lg-2 col-md-4 col-sm-12">
+              <div id="Sidebar" class="col-lg-2 col-md-3 col-sm-12">
                 <nav class="navbar navbar-expand-md p-0" role="navigation" [attr.aria-label]="'Main navigation' | translate">
                   <div class="collapse navbar-collapse">
                     <div class="navbar-nav">
@@ -45,7 +45,7 @@
                 </nav>
               </div>
             }
-            <main id="Content" tabindex="-1" [class.col-lg-10]="appConfig.sidebar && showSidebar" [class.col-md-8]="appConfig.sidebar && showSidebar" [class.col-sm-12]="appConfig.sidebar && showSidebar" [class.col-md-12]="!appConfig.sidebar">
+            <main id="Content" tabindex="-1" [class.col-lg-10]="appConfig.sidebar && showSidebar" [class.col-md-9]="appConfig.sidebar && showSidebar" [class.col-sm-12]="appConfig.sidebar && showSidebar" [class.col-md-12]="!appConfig.sidebar">
               <router-outlet></router-outlet>
             </main>
           </div>

@@ -686,7 +686,7 @@ th:not(:first-child, :nth-last-child(-n+4)) {
  * the status at the right, then the label, the channel, the dates and the rest with their captions,
  * and the read receipt at the bottom right.
  */
-@media (width < 768px) {
+@media (width < 992px) {
   #TipList .table-responsive,
   #TipList table {
     overflow: visible;
@@ -1977,4 +1977,239 @@ body .dropdown-visible > div.multiselect-dropdown > div > span.dropdown-btn {
    Content-Security-Policy of the platform forbids the inline styles */
 .chart-container {
   height: 300px;
+}
+
+.tenant-badge .badge {
+  max-width: 100%;
+  margin-top: 0.25rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.pagination {
+  flex-wrap: wrap;
+}
+
+@media (pointer: coarse) {
+  .btn-move > .btn,
+  .btn-move-pad > .btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .btn-move,
+  .btn-move-pad {
+    margin-inline: 0.5rem;
+  }
+}
+
+@media (width < 768px) {
+  #HeaderBox > .d-flex.has-whistleblower-login {
+    flex-wrap: wrap !important;
+  }
+
+  #HeaderBox2.has-whistleblower-login {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  #HeaderBox2.has-whistleblower-login #UserBox {
+    width: 100%;
+  }
+
+  #HeaderBox #WhistleblowerLoginBox {
+    float: none !important;
+    width: 100%;
+    margin: 0.5rem 0 0 !important;
+    padding: 0.75rem;
+  }
+
+  #HeaderBox #WhistleblowerLoginBox .receipt-input {
+    width: 100%;
+  }
+
+  #HeaderBox #WhistleblowerLoginBox .receipt-code {
+    min-width: 0;
+  }
+
+  .tip-info-table thead {
+    display: none;
+  }
+
+  .tip-info-table,
+  .tip-info-table tbody {
+    display: block;
+    margin-bottom: 0;
+  }
+
+  .tip-info-table tbody tr {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+  }
+
+  .tip-info-table tbody td {
+    display: block;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tip-info-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.875rem;
+    color: var(--gl-text-secondary);
+  }
+}
+
+@media (width < 768px) {
+  .paginated-table td {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (width < 768px) {
+  .table-responsive {
+    overflow-x: auto;
+  }
+}
+
+@media (width < 992px) {
+  .rows-as-cards .paginated-table,
+  .rows-as-cards .paginated-table thead,
+  .rows-as-cards .paginated-table tbody {
+    display: block;
+  }
+
+  .rows-as-cards .paginated-table tr {
+    height: auto;
+  }
+
+  .rows-as-cards .paginated-table thead {
+    position: relative;
+    z-index: 5;
+    margin-bottom: 0.75rem;
+  }
+
+  .rows-as-cards .paginated-table thead tr {
+    display: flex;
+    gap: 0.5rem;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+  }
+
+  .rows-as-cards .paginated-table thead th {
+    display: flex;
+    align-items: center;
+    padding: 0 0.25rem 0 0.5rem;
+    border: 1px solid var(--gl-border);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--gl-surface);
+    white-space: nowrap;
+  }
+
+  .rows-as-cards .paginated-table thead th:not(:has(button)),
+  .rows-as-cards .paginated-table thead:not(:has(button)) {
+    display: none;
+  }
+
+  .rows-as-cards .paginated-table thead .icon-action {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .rows-as-cards .paginated-table thead button:focus-visible {
+    outline-offset: -3px !important;
+  }
+
+  .rows-as-cards .paginated-table thead th,
+  .rows-as-cards .paginated-table thead .dropdown-multi-select-container,
+  .rows-as-cards .paginated-table thead .ngb-datepicker-container,
+  .rows-as-cards .paginated-table thead .multiselect-dropdown {
+    position: static;
+  }
+
+  .rows-as-cards .paginated-table thead .dropdown-list,
+  .rows-as-cards .paginated-table thead src-date-selector {
+    top: calc(100% + 0.25rem);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    width: auto;
+  }
+
+  .rows-as-cards .paginated-table tbody tr {
+    display: block;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--gl-border);
+    border-radius: var(--bs-border-radius-lg);
+    background-color: var(--gl-surface);
+  }
+
+  .rows-as-cards .paginated-table tbody td {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow-wrap: anywhere;
+  }
+
+  .rows-as-cards .paginated-table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 7.5rem;
+    color: var(--gl-text-secondary);
+  }
+
+  .rows-as-cards .paginated-table tbody td:not([data-label]) {
+    font-weight: bold;
+  }
+
+  .rows-as-cards .paginated-table tbody td:empty {
+    display: none;
+  }
+
+  .rows-as-cards .paginated-table tbody td > div {
+    display: flex;
+    column-gap: 0.5rem;
+  }
+}
+
+th .icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+@media (width < 768px) {
+  src-tabs > .nav-tabs {
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    border-bottom: 0;
+    box-shadow: inset 0 calc(-1 * var(--bs-nav-tabs-border-width)) 0 var(--bs-nav-tabs-border-color);
+    scrollbar-width: thin;
+  }
+
+  src-tabs > .nav-tabs .nav-item {
+    flex: 1 1 auto;
+  }
+
+  src-tabs > .nav-tabs .nav-link {
+    width: 100%;
+    height: 100%;
+    margin-bottom: 0;
+    padding-inline: 0.5rem;
+  }
+
+  src-tabs > .nav-tabs .nav-link:focus-visible {
+    outline-offset: -3px !important;
+  }
 }

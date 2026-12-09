@@ -31,20 +31,22 @@
         }
         @if (backups.length) {
         <div class="form-group">
-          <table class="table" id="backup-list">
-            <thead>
-              <tr>
-                <th scope="col">{{ 'Date' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (backup of backups; track backup.id) {
+          <div class="table-responsive">
+            <table class="table" id="backup-list">
+              <thead>
                 <tr>
-                  <td>{{ backup.creation_date | date:'medium' }}</td>
+                  <th scope="col">{{ 'Date' | translate }}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (backup of backups; track backup.id) {
+                  <tr>
+                    <td>{{ backup.creation_date | date:'medium' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
         }
 

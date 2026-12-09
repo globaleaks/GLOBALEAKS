@@ -205,30 +205,32 @@
                     <div>
                       <span class="form-label">{{ 'Scoring system options' | translate }}</span>
                       <div class="form-group well">
-                        <table class="table table-bordered">
-                          <thead>
-                            <tr>
-                              <th scope="col">{{ 'Threshold' | translate }}</th>
-                              <th scope="col">{{ 'Value' | translate }}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr>
-                              <td>{{ 'Medium' | translate }}</td>
-                              <td>
-                                <label for="score-threshold-medium" class="visually-hidden">{{ 'Medium' | translate }}</label>
-                                <input id="score-threshold-medium" class="form-control" type="number" [(ngModel)]="contextResolver().score_threshold_medium" name="contextResolver.score_threshold_medium" />
-                              </td>
-                            </tr>
-                            <tr>
-                              <td>{{ 'High' | translate }}</td>
-                              <td>
-                                <label for="score-threshold-high" class="visually-hidden">{{ 'High' | translate }}</label>
-                                <input id="score-threshold-high" class="form-control" type="number" [(ngModel)]="contextResolver().score_threshold_high" name="contextResolver.score_threshold_high" />
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
+                        <div class="table-responsive">
+                          <table class="table table-bordered">
+                            <thead>
+                              <tr>
+                                <th scope="col">{{ 'Threshold' | translate }}</th>
+                                <th scope="col">{{ 'Value' | translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>{{ 'Medium' | translate }}</td>
+                                <td>
+                                  <label for="score-threshold-medium" class="visually-hidden">{{ 'Medium' | translate }}</label>
+                                  <input id="score-threshold-medium" class="form-control" type="number" [(ngModel)]="contextResolver().score_threshold_medium" name="contextResolver.score_threshold_medium" />
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>{{ 'High' | translate }}</td>
+                                <td>
+                                  <label for="score-threshold-high" class="visually-hidden">{{ 'High' | translate }}</label>
+                                  <input id="score-threshold-high" class="form-control" type="number" [(ngModel)]="contextResolver().score_threshold_high" name="contextResolver.score_threshold_high" />
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     </div>
                   }

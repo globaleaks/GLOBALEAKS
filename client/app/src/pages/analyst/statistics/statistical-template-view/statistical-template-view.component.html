@@ -65,7 +65,7 @@
             </div>
             <div class="card-body analyst-graph p-3">
               <div class="chart-container">
-                <canvas baseChart class="chart" [type]="chart.type" [data]="chart.data" [options]="chart.options"></canvas>
+                <canvas baseChart class="chart" role="img" [attr.aria-label]="(chart.title | translate) + ': ' + chartSummary(chart)" [type]="chart.type" [data]="chart.data" [options]="chart.options"></canvas>
               </div>
             </div>
           </div>

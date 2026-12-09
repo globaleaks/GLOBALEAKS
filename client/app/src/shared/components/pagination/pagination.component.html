@@ -6,7 +6,11 @@
     [(page)]="currentPage"
     (pageChange)="onPageChange($event)"
     [pageSize]="itemsPerPage()"
-    [collectionSize]="items().length">
+    [collectionSize]="items().length"
+    [maxSize]="3"
+    [rotate]="true"
+    [ellipses]="false"
+    [boundaryLinks]="true">
 
     <ng-template ngbPaginationFirst>
       <span ngbTooltip="{{ 'First' | translate }}">

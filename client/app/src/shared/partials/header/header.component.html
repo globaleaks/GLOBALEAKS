@@ -1,5 +1,5 @@
 <header id="HeaderBox" class="p-3">
-  <div class="d-flex flex-wrap justify-content-between">
+  <div class="d-flex flex-wrap justify-content-between" [class.has-whistleblower-login]="utilsService.showWBLoginBox()">
     <div id="HeaderBox1">
       <div id="LogoRow" class="d-flex align-items-center gap-2 mb-3">
         <!-- A link to the home page: named by the title of the site, or by the page it opens where the site has none -->
@@ -22,7 +22,7 @@
         }
       </div>
     </div>
-    <div id="HeaderBox2" class="d-flex align-items-start gap-2">
+    <div id="HeaderBox2" class="d-flex align-items-start gap-2" [class.has-whistleblower-login]="utilsService.showWBLoginBox()">
       <src-user id="UserBox" [navItems]="navItems()"></src-user>
     </div>
   </div>

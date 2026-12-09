@@ -40,29 +40,31 @@
     <div class="row">
       <div class="col-md-12">
         <div class="form-group">
-          <table class="table">
-            <thead>
-              <tr>
-                <th scope="col">{{'Original text' | translate}}</th>
-                <th scope="col">{{'Custom text' | translate}}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of custom_texts_keys; track item) {
-                <tr [class.bg-danger]="!default_texts[item]" ngbTooltip="{{!default_texts[item] ? 'This custom text is no longer displayed on the platform. The original text has either changed or been removed.' : '' | translate}}">
-                  <!-- The text the platform shows in the language; where it is gone, the one it came from -->
-                  <td class="preformatted">{{ default_texts[item] || item }}</td>
-                  <td class="clearfix">
-                    <span class="preformatted">{{ custom_texts[item] }}</span>
-                    <button type="button" class="deleteCustomTextButton float-end btn btn-sm btn-outline-danger" (click)="deleteCustomText(custom_texts,item); updateCustomText(custom_texts,vars.language_to_customize)"
-                            [attr.aria-label]="'Delete' | translate" ngbTooltip="{{ 'Delete' | translate }}">
-                      <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                    </button>
-                  </td>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">{{'Original text' | translate}}</th>
+                  <th scope="col">{{'Custom text' | translate}}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (item of custom_texts_keys; track item) {
+                  <tr [class.bg-danger]="!default_texts[item]" ngbTooltip="{{!default_texts[item] ? 'This custom text is no longer displayed on the platform. The original text has either changed or been removed.' : '' | translate}}">
+                    <!-- The text the platform shows in the language; where it is gone, the one it came from -->
+                    <td class="preformatted">{{ default_texts[item] || item }}</td>
+                    <td class="clearfix">
+                      <span class="preformatted">{{ custom_texts[item] }}</span>
+                      <button type="button" class="deleteCustomTextButton float-end btn btn-sm btn-outline-danger" (click)="deleteCustomText(custom_texts,item); updateCustomText(custom_texts,vars.language_to_customize)"
+                              [attr.aria-label]="'Delete' | translate" ngbTooltip="{{ 'Delete' | translate }}">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

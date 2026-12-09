@@ -1,4 +1,4 @@
-<app-paginated-interface [mode]="'table'" [items]="jobs()">
+<app-paginated-interface class="rows-as-cards" [mode]="'table'" [items]="jobs()">
   <ng-template #header>
      <tr>
         <th scope="col"><span class="visually-hidden">{{ 'Name' | translate }}</span></th>
@@ -11,15 +11,13 @@
     <tr>
       <td>{{data.name}}</td>
       @for (t of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track t) {
-        <td>
-          @if (data.timings[t]) {
+        <td [attr.data-label]="'#' + (t + 1)">@if (data.timings[t]) {
             <div>
               <div>{{ (data.timings[t][1] - data.timings[t][0]) / 1000 }}s</div>
               <div>{{ data.timings[t][0] | date:'HH:mm:ss' }}</div>
               <div>{{ data.timings[t][0] | date:'dd-MM-yyyy' }}</div>
             </div>
-          }
-        </td>
+          }</td>
       }
     </tr>
   </ng-template>

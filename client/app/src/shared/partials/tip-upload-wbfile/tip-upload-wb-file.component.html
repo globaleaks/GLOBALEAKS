@@ -11,9 +11,8 @@
       <div>
         <div>{{'Upload a file:'|translate}}</div>
         <div class="form">
+          <label for="upload_description" class="form-label">{{'Description' | translate}}</label>
           <div class="input-group">
-            <label for="upload_description" class="visually-hidden">{{'Description' | translate}}</label>
-            <span class="input-group-text rounded-end-0">{{'Description'|translate}}</span>
             <input type="text" class="form-control" id="upload_description" [(ngModel)]="file_upload_description" [attr.aria-label]="'Description' | translate" />
             <span [class.disabled]="!file_upload_description">
               <input #uploader [attr.id]="fileInput" id="customFile" type="file" flowButton [style.display]="'none'" (change)="onFileSelected(uploader.files)" />

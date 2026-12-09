@@ -10,16 +10,16 @@
                   <th scope="col">{{ 'Filename' | translate }}</th>
                   <th scope="col">{{ 'View' | translate }}</th>
                   <th scope="col">{{ 'Download' | translate }}</th>
-                  <th scope="col">{{ 'Upload date' | translate }}</th>
-                  <th scope="col">{{ 'Type' | translate }}</th>
+                  <th scope="col" class="d-none d-md-table-cell">{{ 'Upload date' | translate }}</th>
+                  <th scope="col" class="d-none d-md-table-cell">{{ 'Type' | translate }}</th>
                   <th scope="col">{{ 'File size' | translate }}</th>
-                  <th scope="col"><i class="fa-solid fa-check"></i></th>
+                  <th scope="col"><i class="fa-solid fa-check" aria-hidden="true"></i><span class="visually-hidden">{{ 'Seen' | translate }}</span></th>
                 </tr>
               </thead>
               <tbody id="fileListBody">
                 @for (file of getSortedWBFiles(tipService.tip.wbfiles | orderBy:'creation_date'); track file; let index = $index) {
                   <tr id="file-{{index}}" [class.view-supported]="utilsService.supportedViewTypes.includes(file.type)">
-                    <td>{{ displayName(file) }}</td>
+                    <td class="text-break">{{ displayName(file) }}</td>
                     <td>
                       @if (!maskService.isMasked(file.ifile_id, tipService.tip)) {
                         <button class="btn btn-sm tip-action-views-file" [class.btn-primary]="utilsService.supportedViewTypes.includes(file.type)" [class.btn-outline-secondary]="!utilsService.supportedViewTypes.includes(file.type)" [disabled]="!utilsService.supportedViewTypes.includes(file.type)" [ngbTooltip]="'View' | translate" (click)="utilsService.viewRFile(file)" type="button" [attr.aria-label]="'View' | translate">
@@ -63,9 +63,9 @@
                         </span>
                       }
                     </td>
-                    <td>{{ file.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
-                    <td>{{ file.type }}</td>
-                    <td>{{ file.size | byteFmt:2 }}</td>
+                    <td class="d-none d-md-table-cell">{{ file.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
+                    <td class="d-none d-md-table-cell">{{ file.type }}</td>
+                    <td class="text-nowrap">{{ file.size | byteFmt:2 }}</td>
                     <td>
                       @if (isWbFileRead(file)) {
                         <i class="fa-solid fa-check text-success" ngbTooltip="{{'Seen' | translate}}"></i>

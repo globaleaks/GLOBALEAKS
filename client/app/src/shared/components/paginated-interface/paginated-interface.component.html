@@ -9,7 +9,7 @@
         }
       </div>
       @if (scopedCount) {
-        <div class="col-auto">
+        <div class="col-12 col-sm-auto mt-2 mt-sm-0">
           <app-search-input
             [(value)]="searchText"
             (valueChange)="onSearchUpdate()">
@@ -47,7 +47,7 @@
 <!-- TABLE MODE -->
 @if (mode() === 'table' && header() && content(); as content) {
   <!-- The roles are written out so that the table stays one also where its rows are laid out as cards -->
-  <table class="table w-100" role="table" [class.table-striped]="!hoverRows()" [class.table-hover]="hoverRows()">
+  <table class="table w-100 paginated-table" role="table" [class.table-striped]="!hoverRows()" [class.table-hover]="hoverRows()">
     <thead role="rowgroup">
       <ng-container [ngTemplateOutlet]="header()!"></ng-container>
     </thead>

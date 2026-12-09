@@ -1,35 +1,37 @@
-<table class="table table-bordered">
-  <thead>
-    <th scope="col">{{ 'Role' | translate }}</th>
-    <th scope="col">{{ 'Enabled' | translate }}</th>
-  </thead>
-  <tbody>
-    <tr>
-      <td><label for="enable-admin-notification-emails">{{ 'Admin' | translate }}</label></td>
-      <td>
-        <input id="enable-admin-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_admin_notification_emails" srcHeldByProfile="enable_admin_notification_emails" type="checkbox">
-      </td>
-    </tr>
-    <tr>
-      <td><label for="enable-analyst-notification-emails">{{ 'Analyst' | translate }}</label></td>
-      <td>
-        <input id="enable-analyst-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_analyst_notification_emails" srcHeldByProfile="enable_analyst_notification_emails" type="checkbox">
-      </td>
-    </tr>
-    <tr>
-      <td><label for="enable-custodian-notification-emails">{{ 'Custodian' | translate }}</label></td>
-      <td>
-        <input id="enable-custodian-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_custodian_notification_emails" srcHeldByProfile="enable_custodian_notification_emails" type="checkbox">
-      </td>
-    </tr>
-    <tr>
-      <td><label for="enable-receiver-notification-emails">{{ 'Recipient' | translate }}</label></td>
-      <td>
-        <input id="enable-receiver-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_receiver_notification_emails" srcHeldByProfile="enable_receiver_notification_emails" type="checkbox">
-      </td>
-    </tr>
-  </tbody>
-</table>
+<div class="table-responsive">
+  <table class="table table-bordered">
+    <thead>
+      <th scope="col">{{ 'Role' | translate }}</th>
+      <th scope="col">{{ 'Enabled' | translate }}</th>
+    </thead>
+    <tbody>
+      <tr>
+        <td><label for="enable-admin-notification-emails">{{ 'Admin' | translate }}</label></td>
+        <td>
+          <input id="enable-admin-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_admin_notification_emails" srcHeldByProfile="enable_admin_notification_emails" type="checkbox">
+        </td>
+      </tr>
+      <tr>
+        <td><label for="enable-analyst-notification-emails">{{ 'Analyst' | translate }}</label></td>
+        <td>
+          <input id="enable-analyst-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_analyst_notification_emails" srcHeldByProfile="enable_analyst_notification_emails" type="checkbox">
+        </td>
+      </tr>
+      <tr>
+        <td><label for="enable-custodian-notification-emails">{{ 'Custodian' | translate }}</label></td>
+        <td>
+          <input id="enable-custodian-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_custodian_notification_emails" srcHeldByProfile="enable_custodian_notification_emails" type="checkbox">
+        </td>
+      </tr>
+      <tr>
+        <td><label for="enable-receiver-notification-emails">{{ 'Recipient' | translate }}</label></td>
+        <td>
+          <input id="enable-receiver-notification-emails" class="form-check-input" [(ngModel)]="notificationResolver.dataModel.enable_receiver_notification_emails" srcHeldByProfile="enable_receiver_notification_emails" type="checkbox">
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 <div class="form-group">
   <label for="tip-expiration-threshold">{{ 'Number of days before sending a report expiration alert' | translate }}</label>
   <select id="tip-expiration-threshold" class="form-control" name="notification.dataModel.tip_expiration_threshold" [(ngModel)]="notificationResolver.dataModel.tip_expiration_threshold" srcHeldByProfile="tip_expiration_threshold">

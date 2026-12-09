@@ -72,6 +72,13 @@ export class StatisticalTemplateViewComponent implements OnInit, OnChanges {
     return this.metricCards.length + this.chartMetrics.length < this.availableMetrics.length;
   }
 
+  chartSummary(chart: ChartConfig): string {
+    const labels: unknown[] = chart.data?.labels ?? [];
+    const values: unknown[] = chart.data?.datasets?.[0]?.data ?? [];
+
+    return labels.map((label, i) => `${String(label)}: ${String(values[i] ?? "")}`).join(", ");
+  }
+
   getMetricIdFromChartId(chartId: string): string {
     return chartId.replace('chart-', '');
   }

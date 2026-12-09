@@ -1,4 +1,4 @@
-<app-paginated-interface [mode]="'table'" [items]="table.result" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
+<app-paginated-interface class="rows-as-cards" [mode]="'table'" [items]="table.result" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
   <ng-template #header>
     <tr>
       <th scope="col" appTableHeader [state]="table" [label]="'ID' | translate" icon="fa-hashtag" [labelHidden]="true" sortBy="progressive"></th>
@@ -16,22 +16,22 @@
   </ng-template>
   <ng-template #content let-data="item" let-index="index">
     <tr>
-      <td>{{data.progressive}}</td>
-      <td>{{data.creation_date | date:'dd-MM-yyyy HH:mm'}}</td>
-      <td>{{data.last_update | date:'dd-MM-yyyy HH:mm'}}</td>
-      <td>{{data.expiration_date | date:'dd-MM-yyyy HH:mm'}}</td>
+      <td [attr.data-label]="'ID' | translate">{{data.progressive}}</td>
+      <td [attr.data-label]="'Date' | translate">{{data.creation_date | date:'dd-MM-yyyy HH:mm'}}</td>
+      <td [attr.data-label]="'Last update' | translate">{{data.last_update | date:'dd-MM-yyyy HH:mm'}}</td>
+      <td [attr.data-label]="'Expiration date' | translate">{{data.expiration_date | date:'dd-MM-yyyy HH:mm'}}</td>
       @if (appDataService.contexts_by_id[data.context_id]) {
-        <td>{{appDataService.contexts_by_id[data.context_id]['name']}}</td>
+        <td [attr.data-label]="'Channel' | translate">{{appDataService.contexts_by_id[data.context_id]['name']}}</td>
       }
       @if (!appDataService.contexts_by_id[data.context_id]) {
-        <td></td>
+        <td [attr.data-label]="'Channel' | translate"></td>
       }
-      <td>{{utilsService.getSubmissionStatusText(data.status,data.substatus,appDataService.submissionStatuses)}}</td>
-      <td>@if (data.tor) {<i class="fa-solid fa-check"></i>} @else {<i class="fa-solid fa-xmark"></i>}</td>
-      <td>{{data.comments}}</td>
-      <td>{{data.files}}</td>
-      <td>{{data.receiver_count}}</td>
-      <td>{{data.last_access}}</td>
+      <td [attr.data-label]="'Status' | translate">{{utilsService.getSubmissionStatusText(data.status,data.substatus,appDataService.submissionStatuses)}}</td>
+      <td [attr.data-label]="'Tor' | translate">@if (data.tor) {<i class="fa-solid fa-check"></i>} @else {<i class="fa-solid fa-xmark"></i>}</td>
+      <td [attr.data-label]="'Comments' | translate">{{data.comments}}</td>
+      <td [attr.data-label]="'Files' | translate">{{data.files}}</td>
+      <td [attr.data-label]="'Receivers' | translate">{{data.receiver_count}}</td>
+      <td [attr.data-label]="'Last access' | translate">{{data.last_access}}</td>
     </tr>
   </ng-template>
 </app-paginated-interface>
