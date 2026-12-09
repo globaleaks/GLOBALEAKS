@@ -8,7 +8,7 @@ from email.mime.text import MIMEText
 
 from twisted.internet import reactor, defer
 from twisted.internet.endpoints import TCP4ClientEndpoint, UNIXClientEndpoint
-from twisted.mail.smtp import messageid, ESMTPSenderFactory
+from twisted.mail.smtp import messageid, ESMTPSenderFactory, SMTPClientError
 from twisted.protocols import tls
 
 from globaleaks.utils.socks import SOCKS5ClientEndpoint
@@ -37,6 +37,23 @@ def MIME_mail_build(src_name, src_mail, dest_name, dest_mail, mail_subject, mail
     multipart['X-Mailer'] = "fnord"
     multipart.attach(MIMEText(mail_body.encode(), 'plain', 'UTF-8'))
     return BytesIO(multipart.as_bytes())  # pylint: disable=no-member
+
+
+def describe_smtp_error(error):
+    """
+    Describe an error raised while sending an email without the SMTP transcript
+
+    The string of a Twisted SMTPClientError carries the log of the session,
+    AUTH exchange included, and thus the credentials of the mail account.
+
+    :param error: An exception
+    :return: A description made only of the SMTP reply code and message
+    """
+    if isinstance(error, SMTPClientError):
+        resp = error.resp.decode('utf-8', 'replace') if isinstance(error.resp, bytes) else str(error.resp)
+        return '%03d %s' % (error.code, resp) if error.code > 0 else resp
+
+    return str(error)
 
 
 def sendmail(tid, smtp_host, smtp_port, security, authentication, username, password, from_name, from_address, to_address, subject, body, anonymize=True, socks_socket=None):
@@ -115,7 +132,7 @@ def sendmail(tid, smtp_host, smtp_port, security, authentication, username, pass
             :param failure {Failure {twisted.internet.FirstError {Failure}}}
             """
             log.err("SMTP connection failed (Exception: %s)",
-                    failure.value.subFailure.value, tid=tid)
+                    describe_smtp_error(failure.value.subFailure.value), tid=tid)
             return False
 
         def success_cb(results):
@@ -128,5 +145,5 @@ def sendmail(tid, smtp_host, smtp_port, security, authentication, username, pass
 
     except Exception as e:
         # avoids raising an exception inside email logic to avoid chained errors
-        log.err("Unexpected exception in sendmail: %s", e, tid=tid)
+        log.err("Unexpected exception in sendmail: %s", describe_smtp_error(e), tid=tid)
         return defer.succeed(False)

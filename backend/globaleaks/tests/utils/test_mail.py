@@ -2,10 +2,10 @@ from email import message_from_bytes
 from twisted.internet.defer import Deferred, fail, succeed
 from twisted.internet.testing import MemoryReactorClock
 from twisted.trial import unittest
-from twisted.mail.smtp import ESMTPSenderFactory
+from twisted.mail.smtp import AuthenticationError, ESMTPSenderFactory, SMTPConnectError
 from unittest.mock import patch
 
-from globaleaks.utils.mail import MIME_mail_build, sendmail
+from globaleaks.utils.mail import MIME_mail_build, describe_smtp_error, sendmail
 
 
 class TestMailUtils(unittest.TestCase):
@@ -149,3 +149,40 @@ class TestMailUtils(unittest.TestCase):
 
         d.addCallback(callback)
         self.assertEqual(mock_connect.call_count, 1)
+
+
+class TestDescribeSMTPError(unittest.TestCase):
+    transcript = b'>>> AUTH LOGIN\n<<< 334 VXNlcm5hbWU6\n>>> dXNlcg==\n<<< 334 UGFzc3dvcmQ6\n>>> c2VjcmV0\n<<< 535 5.7.8 Error'
+
+    def test_error_without_code(self):
+        error = SMTPConnectError(-1, b'Timeout waiting for SMTP server response', self.transcript)
+        self.assertEqual(describe_smtp_error(error), 'Timeout waiting for SMTP server response')
+
+    @patch("globaleaks.utils.mail.log")
+    @patch("globaleaks.utils.mail.reactor", new_callable=lambda: MemoryReactorClock())
+    @patch("globaleaks.utils.mail.TCP4ClientEndpoint.connect")
+    def test_sendmail_does_not_log_the_credentials(self, mock_connect, mock_reactor, mock_log):
+        error = AuthenticationError(535, b'5.7.8 Error', self.transcript)
+        mock_connect.side_effect = lambda *args, **kwargs: fail(error)
+
+        d = sendmail(tid=1,
+                     smtp_host="smtp.example.com",
+                     smtp_port=587,
+                     security="TLS",
+                     authentication=True,
+                     username="user",
+                     password="secret",
+                     from_name="Sender",
+                     from_address="sender@example.com",
+                     to_address="receiver@example.com",
+                     subject="Test Subject",
+                     body="Test Body",
+                     anonymize=False)
+
+        d.addCallback(self.assertFalse)
+        logged = ' '.join(str(a) for c in mock_log.err.call_args_list for a in c.args)
+        self.assertIn('535 5.7.8 Error', logged)
+        self.assertNotIn('c2VjcmV0', logged)
+        self.assertNotIn('dXNlcg==', logged)
+        return d
+
