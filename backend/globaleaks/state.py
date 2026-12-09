@@ -254,7 +254,8 @@ class StateClass(ObjectDict, metaclass=Singleton):
                         self.tenants[tid].cache.name + ' - ' + subject,
                         body,
                         self.tenants[1].cache.anonymize_outgoing_connections,
-                        self.settings.socks_socket)
+                        self.settings.socks_socket,
+                        self.tenants[tid].cache.hostname or self.tenants[1].cache.hostname)
 
     def schedule_support_email(self, tid, text):
         subject = "Support request"

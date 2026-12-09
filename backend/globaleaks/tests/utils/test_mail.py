@@ -2,7 +2,7 @@ from email import message_from_bytes
 from twisted.internet.defer import Deferred, fail, succeed
 from twisted.internet.testing import MemoryReactorClock
 from twisted.trial import unittest
-from twisted.mail.smtp import AuthenticationError, ESMTPSenderFactory, SMTPConnectError
+from twisted.mail.smtp import DNSNAME, AuthenticationError, ESMTPSenderFactory, SMTPConnectError
 from unittest.mock import patch
 
 from globaleaks.utils.mail import MIME_mail_build, describe_smtp_error, sendmail
@@ -186,3 +186,34 @@ class TestDescribeSMTPError(unittest.TestCase):
         self.assertNotIn('dXNlcg==', logged)
         return d
 
+
+class TestSendmailEHLO(unittest.TestCase):
+    def _factory_domain(self, anonymize, ehlo_name):
+        endpoint = "SOCKS5ClientEndpoint" if anonymize else "TCP4ClientEndpoint"
+        with patch("globaleaks.utils.mail.reactor", new=MemoryReactorClock()), \
+             patch("globaleaks.utils.mail.%s.connect" % endpoint, return_value=succeed(None)) as mock_connect:
+            sendmail(tid=1,
+                     smtp_host="smtp.example.com",
+                     smtp_port=587,
+                     security="TLS",
+                     authentication=True,
+                     username="user",
+                     password="pass",
+                     from_name="Sender",
+                     from_address="sender@example.com",
+                     to_address="receiver@example.com",
+                     subject="Test Subject",
+                     body="Test Body",
+                     anonymize=anonymize,
+                     ehlo_name=ehlo_name)
+
+            return mock_connect.call_args.args[0].domain
+
+    def test_configured_name(self):
+        self.assertEqual(self._factory_domain(True, "www.example.com"), "www.example.com")
+
+    def test_anonymized_connection_does_not_disclose_the_machine_name(self):
+        self.assertEqual(self._factory_domain(True, ""), "localhost")
+
+    def test_default_without_name(self):
+        self.assertEqual(self._factory_domain(False, ""), DNSNAME)
