@@ -35,7 +35,7 @@ try:
     class REPORTPDF(fpdf.FPDF):
         report_default_font = "GoNotoKurrent-Regular.ttf"
         report_direction = 'ltr'
-        report_line_height = 3
+        report_line_height = 5
         report_margin = 10
 
         def __init__(self, *args, **kwargs):
@@ -144,8 +144,13 @@ def create_pdf_report(input_text, data):
             pdf.report_direction = 'ltr'
             pdf.set_text_shaping(use_shaping_engine=False, direction=pdf.report_direction)
 
-        pdf.multi_cell(0, pdf.report_line_height, line.strip(), align='L')
-        pdf.ln()
+        line = line.rstrip()
+        content = line.lstrip(' ')
+        indentation = min(pdf.get_string_width(line[:len(line) - len(content)]), pdf.epw / 2)
+
+        pdf.set_x(pdf.l_margin + indentation)
+        pdf.multi_cell(0, pdf.report_line_height, content, align='L',
+                       new_x=fpdf.XPos.LMARGIN, new_y=fpdf.YPos.NEXT)
 
     return BytesIO(pdf.output())
 

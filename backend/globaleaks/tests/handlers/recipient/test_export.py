@@ -7,6 +7,7 @@ from globaleaks.jobs.delivery import Delivery
 from globaleaks.orm import transact
 from globaleaks.tests import helpers
 from twisted.internet.defer import DeferredList, inlineCallbacks
+from twisted.trial import unittest
 
 
 @transact
@@ -194,3 +195,36 @@ class TestExportHandlerPGP(helpers.TestHandlerWithPopulatedDB):
 
         content_disposition = handler.request.responseHeaders.getRawHeaders(b'content-disposition')[0]
         self.assertIn(b'.zip.pgp', content_disposition)
+
+
+class TestCreatePDFReport(helpers.TestGL):
+    @inlineCallbacks
+    def setUp(self):
+        if export.REPORTPDF is None:
+            raise unittest.SkipTest('fpdf2 is not available')
+
+        yield helpers.TestGL.setUp(self)
+
+    def test_line_height_exceeds_font_height(self):
+        pdf = export.REPORTPDF(orientation='P', unit='mm', format='A4')
+        self.assertGreater(pdf.report_line_height, pdf.font_size)
+
+    def test_long_indented_text_layout(self):
+        rows = []
+        multi_cell = export.REPORTPDF.multi_cell
+
+        def record_multi_cell(pdf, w, h, text, *args, **kwargs):
+            rows.append((pdf.x, text))
+            return multi_cell(pdf, w, h, text, *args, **kwargs)
+
+        self.patch(export.REPORTPDF, 'multi_cell', record_multi_cell)
+
+        paragraph = 'Long paragraph of a comment that wraps over many rows. ' * 200
+        text = 'Comments\r\n  From: Recipient\r\n  \r\n  ' + paragraph + '\r\n'
+
+        output = export.create_pdf_report(text, {'tip': {'progressive': 1, 'id': 'id'}})
+        self.assertTrue(output.getvalue().startswith(b'%PDF'))
+
+        self.assertEqual([row[1] for row in rows], ['Comments', 'From: Recipient', '', paragraph.rstrip(), ''])
+        self.assertGreater(rows[1][0], rows[0][0])
+        self.assertEqual(rows[3][0], rows[1][0])
