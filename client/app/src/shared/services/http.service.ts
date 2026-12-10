@@ -396,6 +396,17 @@ export class HttpService {
     return this.httpClient.delete<Field>("api/admin/fields/" + id);
   }
 
+  // The options of a question as a CSV: added to the ones of the question, or replacing them
+  requestLoadAdminFieldOptions(id: string, csv: string, replace: boolean): Observable<Field> {
+    const url = "api/admin/fields/" + id + "/options";
+    const headers = new HttpHeaders({"Content-Type": "text/csv"});
+    return replace ? this.httpClient.put<Field>(url, csv, {headers}) : this.httpClient.post<Field>(url, csv, {headers});
+  }
+
+  requestResetAdminFieldOptions(id: string): Observable<Field> {
+    return this.httpClient.delete<Field>("api/admin/fields/" + id + "/options");
+  }
+
   requestUpdateAdminContext(param: contextResolverModel, id: string): Observable<contextResolverModel> {
     return this.httpClient.put<contextResolverModel>("api/admin/contexts/" + id, param);
   }

@@ -9,6 +9,7 @@ config.autoReplaceSvg = 'nest';
 // Collect the icons you actually want
 const icons = [
   solidIcons.faArrowLeft,
+  solidIcons.faArrowRightArrowLeft,
   solidIcons.faArrowsRotate,
   solidIcons.faAsterisk,
   solidIcons.faBackwardFast,

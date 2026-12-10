@@ -413,55 +413,82 @@
         <div class="form-group">
           <label>
             <span>{{ 'Options' | translate }}</span>
+          </label>
+          <div class="mb-2">
             <button name="addOption" class="btn btn-sm btn-primary show-add-question-btn" (click)="addOption()">
-              <i class="fa-solid fa-plus"></i>
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
               <span>{{ 'Add' | translate }}</span>
             </button>
-          </label>
+            <input id="import-options-file-{{field().id}}" type="file" accept=".csv,text/csv" hidden #optionsInput (change)="importOptions(optionsInput, false)" />
+            <button type="button" name="importOptions" class="btn btn-sm btn-outline-secondary" (click)="optionsInput.click()">
+              <i class="fa-solid fa-upload" aria-hidden="true"></i>
+              <span>{{ 'Import' | translate }}</span>
+            </button>
+            @if (field().options.length) {
+              <input id="replace-options-file-{{field().id}}" type="file" accept=".csv,text/csv" hidden #replaceInput (change)="importOptions(replaceInput, true)" />
+              <button type="button" name="replaceOptions" class="btn btn-sm btn-outline-secondary" (click)="replaceInput.click()">
+                <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                <span>{{ 'Replace' | translate }}</span>
+              </button>
+              <button type="button" name="exportOptions" class="btn btn-sm btn-outline-secondary" (click)="exportOptions()">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <span>{{ 'Export' | translate }}</span>
+              </button>
+              <button type="button" name="resetOptions" class="btn btn-sm btn-outline-danger" (click)="resetOptions()">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                <span>{{ 'Reset' | translate }}</span>
+              </button>
+            }
+          </div>
+          @if (paginateOptions()) {
+            <div class="mb-2">
+              <app-search-input [(value)]="optionsSearch" (valueChange)="optionsPage = 1"></app-search-input>
+            </div>
+          }
           <div class="col-md-12">
-            @for (option of field().options; track option; let i = $index) {
+            @for (entry of visibleOptions(); track entry.option) {
               <div class="field-option">
                 <div class="row">
                   <div class="col-md-1">
-                    <div class="badge bg-secondary">{{ i + 1 }}</div>
+                    <div class="badge bg-secondary">{{ entry.index + 1 }}</div>
                   </div>
                   <div class="col-md-6">
-                    <label for="field-option-label-{{option.id}}" class="visually-hidden">{{ 'Option label' | translate }}</label>
-                    <input id="field-option-label-{{option.id}}" class="form-control" name="option.label" [(ngModel)]="option.label" [attr.placeholder]="'Label' | translate" [placeholder]="'Label' | translate" type="text" [disabled]="!field().editable" required />
+                    <label for="field-option-label-{{field().id}}-{{entry.index}}" class="visually-hidden">{{ 'Option label' | translate }}</label>
+                    <input id="field-option-label-{{field().id}}-{{entry.index}}" class="form-control" name="option.label" [(ngModel)]="entry.option.label" [attr.placeholder]="'Label' | translate" type="text" [disabled]="!field().editable" required />
                   </div>
                   <div class="col-md-5">
                     <!-- The option already chosen when the question appears: one at most, once it is saved -->
                     @if ((field().type === 'selectbox' || field().type === 'multichoice') && field().attrs.default) {
                       <span>
-                        <button type="button" class="btn btn-sm" name="option_default" [class.btn-primary]="isDefaultOption(option)" [class.btn-outline-secondary]="!isDefaultOption(option)" [disabled]="!option.id || !field().editable" (click)="flipDefaultOption(option)" [attr.aria-pressed]="isDefaultOption(option)" ngbTooltip="{{'Default' | translate}}" [attr.aria-label]="'Default' | translate">
+                        <button type="button" class="btn btn-sm" name="option_default" [class.btn-primary]="isDefaultOption(entry.option)" [class.btn-outline-secondary]="!isDefaultOption(entry.option)" [disabled]="!entry.option.id || !field().editable" (click)="flipDefaultOption(entry.option)" [attr.aria-pressed]="isDefaultOption(entry.option)" ngbTooltip="{{'Default' | translate}}" [attr.aria-label]="'Default' | translate">
                           <i class="fa-solid fa-circle-check"></i>
                         </button>
                       </span>
                     }
                     <span>
-                      <button class="btn btn-sm" id="option_hint" [class.btn-primary]="option.hint1 || option.hint2" [class.btn-outline-secondary]="!(option.hint1 || option.hint2)" (click)="addOptionHintDialog(option)" ngbTooltip="{{'Hint' | translate}}">
+                      <button class="btn btn-sm" id="option_hint" [class.btn-primary]="entry.option.hint1 || entry.option.hint2" [class.btn-outline-secondary]="!(entry.option.hint1 || entry.option.hint2)" (click)="addOptionHintDialog(entry.option)" ngbTooltip="{{'Hint' | translate}}">
                         <i class="fa-solid fa-circle-question"></i>
                       </button>
                     </span>
                     <span>
-                      <button class="btn btn-sm" id="option_block_submission" [class.btn-danger]="option.block_submission" [class.btn-outline-secondary]="!option.block_submission" (click)="flipBlockSubmission(option)" ngbTooltip="{{'Block the submission' | translate}}">
+                      <button class="btn btn-sm" id="option_block_submission" [class.btn-danger]="entry.option.block_submission" [class.btn-outline-secondary]="!entry.option.block_submission" (click)="flipBlockSubmission(entry.option)" ngbTooltip="{{'Block the submission' | translate}}">
                         <i class="fa-solid fa-ban"></i>
                       </button>
                     </span>
                     <span>
-                      <button class="btn btn-sm" id="option_trigger_receiver" [class.btn-primary]="option.trigger_receiver.length" [class.btn-outline-secondary]="!option.trigger_receiver.length" (click)="triggerReceiverDialog(option)" ngbTooltip="{{'Recipients' | translate}}">
+                      <button class="btn btn-sm" id="option_trigger_receiver" [class.btn-primary]="entry.option.trigger_receiver.length" [class.btn-outline-secondary]="!entry.option.trigger_receiver.length" (click)="triggerReceiverDialog(entry.option)" ngbTooltip="{{'Recipients' | translate}}">
                         <i class="fa-solid fa-user"></i>
                       </button>
                     </span>
                     @if (nodeResolver.dataModel.enable_scoring_system) {
                       <span>
-                        <button class="btn btn-sm" id="option_score" [class.btn-primary]="option.score_type !== 'none'" [class.btn-outline-secondary]="option.score_type === 'none'" (click)="assignScorePointsDialog(option)" data-toggle="Assign score points" ngbTooltip="{{'Recipients' | translate}}">
+                        <button class="btn btn-sm" id="option_score" [class.btn-primary]="entry.option.score_type !== 'none'" [class.btn-outline-secondary]="entry.option.score_type === 'none'" (click)="assignScorePointsDialog(entry.option)" data-toggle="Assign score points" ngbTooltip="{{'Recipients' | translate}}">
                           <i class="fa-solid fa-bolt"></i>
-                          @if (option.score_type !== 'none') {
+                          @if (entry.option.score_type !== 'none') {
                             <span>
-                              <span> {{ option.score_points }} </span>
+                              <span> {{ entry.option.score_points }} </span>
                               <span>
-                                @switch (option.score_type) {
+                                @switch (entry.option.score_type) {
                                   @case ('addition') {
                                     <span> ( <span>{{ 'Addition' | translate }}</span>) </span>
                                   }
@@ -475,20 +502,23 @@
                         </button>
                       </span>
                     }
-                    <button name="delOption" class="btn btn-sm btn-danger" (click)="delOption(option)">
-                      <i class="fa-solid fa-xmark"></i>
+                    <button type="button" name="delOption" class="btn btn-sm btn-danger" (click)="delOption(entry.option)" [attr.aria-label]="'Delete' | translate">
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
-                    <button [disabled]="i === 0" class="btn btn-sm btn-primary" (click)="moveOptionUp(i);" ngbTooltip="{{'Move up' | translate}}">
-                      <i class="fa-solid fa-chevron-up"></i>
+                    <button type="button" [disabled]="entry.index === 0" class="btn btn-sm btn-primary" (click)="moveOptionUp(entry.index)" [attr.aria-label]="'Move up' | translate" ngbTooltip="{{'Move up' | translate}}">
+                      <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
                     </button>
-                    <button [disabled]="i === field().options.length - 1" class="btn btn-sm btn-primary" (click)="moveOptionDown(i);" ngbTooltip="{{'Move down' | translate}}">
-                      <i class="fa-solid fa-chevron-down"></i>
+                    <button type="button" [disabled]="entry.index === field().options.length - 1" class="btn btn-sm btn-primary" (click)="moveOptionDown(entry.index)" [attr.aria-label]="'Move down' | translate" ngbTooltip="{{'Move down' | translate}}">
+                      <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </button>
                   </div>
                 </div>
               </div>
             }
           </div>
+          @if (paginateOptions()) {
+            <app-pagination [items]="filteredOptions()" [(currentPage)]="optionsPage" [itemsPerPage]="optionsPerPage"></app-pagination>
+          }
         </div>
       }
     </div>

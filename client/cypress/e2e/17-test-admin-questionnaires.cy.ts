@@ -42,6 +42,21 @@ describe("admin add, configure and delete questionnaires", () => {
       }
 
       cy.get('button[name="delOption"]').eq(2).click();
+
+      // The options as a CSV: added, exported, replaced and taken away
+      const csv = (text: string) => ({contents: Cypress.Buffer.from(text), fileName: 'options.csv', mimeType: 'text/csv'});
+
+      cy.get('input[id^="import-options-file"]').first().selectFile(csv('id,en\n,Imported\n'), {force: true});
+      cy.get("input[name='option.label']").should('have.length', 3).last().should('have.value', 'Imported');
+
+      cy.get('button[name="exportOptions"]').first().click();
+
+      cy.get('input[id^="replace-options-file"]').first().selectFile(csv('id,en\n,Replaced\n'), {force: true});
+      cy.get("input[name='option.label']").should('have.length', 1).first().should('have.value', 'Replaced');
+
+      cy.get('button[name="resetOptions"]').first().click();
+      cy.get('#modal-action-ok').click();
+      cy.get("input[name='option.label']").should('not.exist');
       cy.get(".field [data-action='save']").filter(':visible').first().click();
     }
   };

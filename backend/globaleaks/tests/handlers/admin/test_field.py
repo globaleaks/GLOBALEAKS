@@ -399,3 +399,115 @@ class TestTemplateSerializationDepth(helpers.TestHandler):
 
         # Must not raise RecursionError
         yield serialize_field_with_templates(1, top)
+
+
+class TestFieldOptions(helpers.TestHandler):
+    _handler = admin.field.FieldOptionsCollection
+
+    @inlineCallbacks
+    def create_selectbox(self):
+        values = helpers.get_dummy_field('selectbox')
+        values['instance'] = 'instance'
+        values['step_id'] = yield get_id_of_first_step_of_questionnaire('default')
+        field = yield create_field(1, values, 'en')
+        return field
+
+    @inlineCallbacks
+    def test_get_exports_id_and_labels(self):
+        field = yield self.create_selectbox()
+
+        handler = self.request(role='admin')
+        response = yield handler.get(field['id'])
+
+        lines = response.splitlines()
+        self.assertEqual(lines[0], 'id,en')
+        self.assertEqual(lines[1:], ['%s,%s' % (o['id'], o['label']) for o in field['options']])
+
+    @inlineCallbacks
+    def test_post_adds_and_updates(self):
+        field = yield self.create_selectbox()
+        first, second = field['options']
+        new_id = '3f5c1d2e-0000-4000-8000-000000000001'
+
+        body = 'id,en\n%s,Renamed\n,Generated\n%s,Chosen\n' % (first['id'], new_id)
+        response = yield self.request(body, role='admin').post(field['id'])
+
+        self.assertEqual([o['label'] for o in response['options']],
+                         ['Renamed', 'skrilx is here', 'Generated', 'Chosen'])
+        self.assertEqual(response['options'][0]['id'], first['id'])
+        self.assertEqual(response['options'][0]['score_points'], first['score_points'])
+        self.assertEqual(response['options'][3]['id'], new_id)
+        self.assertEqual(response['options'][2]['score_type'], 'none')
+
+    @inlineCallbacks
+    def test_put_replaces_in_the_order_of_the_file(self):
+        field = yield self.create_selectbox()
+        first, second = field['options']
+
+        field['attrs']['default']['value'] = first['id']
+        yield self.request(field, role='admin', handler_cls=admin.field.FieldInstance).put(field['id'])
+
+        body = 'id,en\n,New\n%s,Kept\n' % second['id']
+        response = yield self.request(body, role='admin').put(field['id'])
+
+        self.assertEqual([o['label'] for o in response['options']], ['New', 'Kept'])
+        self.assertEqual(response['options'][1]['id'], second['id'])
+        self.assertEqual(response['attrs']['default']['value'], '')
+
+        # Replacing again with the same file gives the same list
+        body = 'id,en\n%s,New\n%s,Kept\n' % (response['options'][0]['id'], second['id'])
+        again = yield self.request(body, role='admin').put(field['id'])
+        self.assertEqual(again['options'], response['options'])
+
+    @inlineCallbacks
+    def test_delete_takes_away_every_option(self):
+        field = yield self.create_selectbox()
+
+        response = yield self.request(role='admin').delete(field['id'])
+        self.assertEqual(response['options'], [])
+
+    @inlineCallbacks
+    def test_rejects_invalid_files(self):
+        field = yield self.create_selectbox()
+        other = yield self.create_selectbox()
+
+        for body in ['',
+                     'label,en\n,A\n',
+                     'id\n,A\n',
+                     'id,xx\n,A\n',
+                     'id,en,en\n,A,B\n',
+                     'id,en\n,A,B\n',
+                     'id,en\nnot-a-uuid,A\n',
+                     'id,en\n%s,\n' % field['options'][0]['id'],
+                     'id,en\n%s,A\n%s,B\n' % (field['options'][0]['id'], field['options'][0]['id']),
+                     'id,en\n%s,A\n' % other['options'][0]['id'],
+                     b'id,en\n,\xff\n']:
+            yield self.assertFailure(self.request(body, role='admin').put(field['id']), errors.InputValidationError)
+
+        response = yield self.request(role='admin').get(field['id'])
+        self.assertEqual(len(response.splitlines()), 3)
+
+    @inlineCallbacks
+    def test_rejects_questions_without_options(self):
+        values = helpers.get_dummy_field('inputbox')
+        values['instance'] = 'instance'
+        values['options'] = []
+        values['step_id'] = yield get_id_of_first_step_of_questionnaire('default')
+        field = yield create_field(1, values, 'en')
+
+        yield self.assertFailure(self.request(role='admin').delete(field['id']), errors.InputValidationError)
+
+
+class TestFieldLastOption(helpers.TestHandler):
+    _handler = admin.field.FieldInstance
+
+    @inlineCallbacks
+    def test_put_without_options_takes_them_away(self):
+        values = helpers.get_dummy_field('selectbox')
+        values['instance'] = 'instance'
+        values['step_id'] = yield get_id_of_first_step_of_questionnaire('default')
+        field = yield create_field(1, values, 'en')
+
+        field['options'] = []
+        response = yield self.request(field, role='admin').put(field['id'])
+        self.assertEqual(response['options'], [])

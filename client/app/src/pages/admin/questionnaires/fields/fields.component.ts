@@ -6,6 +6,8 @@ import {AddOptionHintComponent} from "@app/shared/modals/add-option-hint/add-opt
 import {AssignScorePointsComponent} from "@app/shared/modals/assign-score-points/assign-score-points.component";
 import {DeleteConfirmationComponent} from "@app/shared/modals/delete-confirmation/delete-confirmation.component";
 import {TriggerReceiverComponent} from "@app/shared/modals/trigger-receiver/trigger-receiver.component";
+import {SearchInputComponent} from "@app/shared/components/search/search.component";
+import {PaginationComponent} from "@app/shared/components/pagination/pagination.component";
 import {FieldTemplatesResolver} from "@app/shared/resolvers/field-templates-resolver.service";
 import {NodeResolver} from "@app/shared/resolvers/node.resolver";
 import {FieldUtilitiesService} from "@app/shared/services/field-utilities.service";
@@ -27,7 +29,7 @@ import {TranslatePipe} from "@ngx-translate/core";
     selector: "src-fields",
     templateUrl: "./fields.component.html",
     standalone: true,
-    imports: [FormsModule, NgbInputDatepicker, NgbTooltipModule, AddFieldComponent, AddFieldFromTemplateComponent, DatePipe, OrderByPipe, TranslatePipe, ListItemComponent]
+    imports: [FormsModule, NgbInputDatepicker, NgbTooltipModule, AddFieldComponent, AddFieldFromTemplateComponent, DatePipe, OrderByPipe, TranslatePipe, ListItemComponent, SearchInputComponent, PaginationComponent]
 })
 export class FieldsComponent implements OnInit {
   private authenticationService = inject(AuthenticationService);
@@ -63,6 +65,11 @@ export class FieldsComponent implements OnInit {
   };
   instance: string;
 
+  // Beyond this many options the list is filtered and shown a page at a time
+  readonly optionsPerPage = 20;
+  optionsSearch = "";
+  optionsPage = 1;
+
   ngOnInit(): void {
     if (Array.isArray(this.fieldTemplates.dataModel)) {
       this.fieldTemplatesData = this.fieldTemplates.dataModel;
@@ -76,15 +83,19 @@ export class FieldsComponent implements OnInit {
   saveField(field: Step | Field) {
     this.utilsService.assignUniqueOrderIndex(field.options);
     return this.httpService.requestUpdateAdminQuestionnaireField(field.id, field).subscribe((updated: Field) => {
-      // The new options get their id from the backend: without it they could
-      // not be chosen as trigger and a further save would recreate them
-      field.options = updated.options;
-      // and the default is forgotten by the backend once its option is taken away
-      if ("attrs" in field && field.attrs.default && updated.attrs?.default) {
-        field.attrs.default.value = updated.attrs.default.value;
-      }
-      this.updated.emit();
+      this.applyOptions(field, updated);
     });
+  }
+
+  // The new options get their id from the backend: without it they could
+  // not be chosen as trigger and a further save would recreate them;
+  // and the default is forgotten by the backend once its option is taken away
+  private applyOptions(field: Step | Field, updated: Field) {
+    field.options = updated.options;
+    if ("attrs" in field && field.attrs.default && updated.attrs?.default) {
+      field.attrs.default.value = updated.attrs.default.value;
+    }
+    this.updated.emit();
   }
 
   minDateFormat(value: { year: number; month: number; day: number } | string): string {
@@ -198,6 +209,32 @@ export class FieldsComponent implements OnInit {
     return ["checkbox", "selectbox", "multichoice"].indexOf(field.type) > -1;
   }
 
+  paginateOptions(): boolean {
+    return this.field().options.length > this.optionsPerPage;
+  }
+
+  filteredOptions(): { option: Option; index: number }[] {
+    const entries = this.field().options.map((option, index) => ({option, index}));
+    const search = this.optionsSearch.trim().toLowerCase();
+    if (!this.paginateOptions() || !search) {
+      return entries;
+    }
+
+    return entries.filter(entry => (entry.option.label || "").toLowerCase().includes(search));
+  }
+
+  visibleOptions(): { option: Option; index: number }[] {
+    const entries = this.filteredOptions();
+    if (!this.paginateOptions()) {
+      return entries;
+    }
+
+    const pages = Math.max(Math.ceil(entries.length / this.optionsPerPage), 1);
+    this.optionsPage = Math.min(Math.max(this.optionsPage, 1), pages);
+    const start = (this.optionsPage - 1) * this.optionsPerPage;
+    return entries.slice(start, start + this.optionsPerPage);
+  }
+
   addOption(): void {
     const new_option = {
       id: "",
@@ -214,6 +251,10 @@ export class FieldsComponent implements OnInit {
     new_option.order = this.utilsService.newItemOrder(this.field().options, "order");
 
     this.field().options.push(new_option);
+
+    // The new option is shown where it lands, at the end of the list
+    this.optionsSearch = "";
+    this.optionsPage = Math.ceil(this.field().options.length / this.optionsPerPage);
   }
 
   delOption(option: Option): void {
@@ -243,6 +284,56 @@ export class FieldsComponent implements OnInit {
 
     attr.value = attr.value === option.id ? "" : option.id;
     this.saveField(this.field());
+  }
+
+  // The options in the editor are saved first, so that the file acts on what is seen
+  private saveOptionsThen(field: Step | Field, next: () => void): void {
+    this.utilsService.assignUniqueOrderIndex(field.options);
+    this.httpService.requestUpdateAdminQuestionnaireField(field.id, field).subscribe((updated: Field) => {
+      this.applyOptions(field, updated);
+      next();
+    });
+  }
+
+  // The CSV of the options: id followed by a label for each language of the site
+  exportOptions(): void {
+    const field = this.field();
+    this.saveOptionsThen(field, () => {
+      this.utilsService.saveAs(this.authenticationService, field.label + ".csv", "api/admin/fields/" + field.id + "/options");
+    });
+  }
+
+  // Import adds the options of the file to the ones of the question, Replace makes them its whole list;
+  // the options are then the ones the backend returns
+  importOptions(input: HTMLInputElement, replace: boolean): void {
+    const files = input.files;
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    const field = this.field();
+    this.utilsService.readFileAsText(files[0]).subscribe((csv) => {
+      input.value = "";
+      this.saveOptionsThen(field, () => {
+        this.httpService.requestLoadAdminFieldOptions(field.id, csv, replace).subscribe((updated: Field) => {
+          this.optionsSearch = "";
+          this.optionsPage = 1;
+          this.applyOptions(field, updated);
+        });
+      });
+    });
+  }
+
+  resetOptions(): void {
+    const field = this.field();
+    const modalRef = this.modalService.open(DeleteConfirmationComponent, {backdrop: 'static', keyboard: false});
+    modalRef.componentInstance.confirmFunction = () => {
+      this.httpService.requestResetAdminFieldOptions(field.id).subscribe((updated: Field) => {
+        this.optionsSearch = "";
+        this.optionsPage = 1;
+        this.applyOptions(field, updated);
+      });
+    };
   }
 
   moveOptionUp(idx: number): void {

@@ -125,6 +125,7 @@ api_spec = [
     ('/api/admin/notification', admin.notification.NotificationInstance),
     ('/api/admin/fields', admin.field.FieldsCollection),
     ('/api/admin/fields', admin.field.FieldInstance, r'/api/admin/fields/' + key_regexp),
+    ('/api/admin/fields', admin.field.FieldOptionsCollection, r'/api/admin/fields/' + key_regexp + r'/options'),
     ('/api/admin/steps', admin.step.StepCollection),
     ('/api/admin/steps', admin.step.StepInstance, r'/api/admin/steps/' + uuid_regexp),
     ('/api/admin/fieldtemplates', admin.field.FieldTemplatesCollection),

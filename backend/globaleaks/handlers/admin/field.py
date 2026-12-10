@@ -1,9 +1,13 @@
 import copy
+import csv
+import io
+import re
+
 from sqlalchemy.sql.expression import not_
 
 from globaleaks import models
-from globaleaks.handlers.base import BaseHandler
-from globaleaks.handlers.public import serialize_field, trigger_map
+from globaleaks.handlers.base import BaseHandler, content_disposition_attachment
+from globaleaks.handlers.public import db_get_languages, serialize_field, trigger_map
 from globaleaks.models import fill_localized_keys
 from globaleaks.orm import db_add, db_get, db_del, transact, tw
 from globaleaks.rest import errors, requests
@@ -101,9 +105,6 @@ def db_update_fieldoptions(session, field_id, options, language):
     """
     options_ids = [db_update_fieldoption(session, field_id, option['id'], option, language, idx) for idx, option in enumerate(options)]
 
-    if not options_ids:
-        return
-
     ids = [id for (id,) in session.query(models.FieldOption.id).filter(
         models.FieldOption.field_id == field_id,
         not_(models.FieldOption.id.in_(options_ids))
@@ -130,6 +131,232 @@ def db_reset_default_option(session, field_id, options_ids):
 
     if attr is not None and attr.value and attr.value not in options_ids:
         attr.value = ''
+
+
+# The question types whose answer is chosen among options
+OPTION_FIELD_TYPES = ('checkbox', 'selectbox', 'multichoice')
+
+
+def db_get_field_with_options(session, tid, field_id):
+    """
+    Transaction to retrieve a question that owns its options
+
+    :param session: An ORM session
+    :param tid: The tenant ID
+    :param field_id: The ID of the question
+    :return: The question
+    """
+    field = db_get(session,
+                   models.Field,
+                   (models.Field.tid == tid,
+                    models.Field.id == field_id))
+
+    # A reference shows the options of its template, and only the template can change them
+    if field.instance == 'reference' or field.type not in OPTION_FIELD_TYPES:
+        raise errors.InputValidationError("The question has no options of its own")
+
+    return field
+
+
+def db_get_fieldoptions(session, field_id):
+    return session.query(models.FieldOption) \
+                  .filter(models.FieldOption.field_id == field_id) \
+                  .order_by(models.FieldOption.order).all()
+
+
+def fieldoptions_to_csv(options, languages):
+    """
+    Write the options of a question as a CSV: the id followed by a label for each language
+
+    :param options: The options in their order
+    :param languages: The languages enabled on the site
+    :return: The CSV text
+    """
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(['id'] + languages)
+    for option in options:
+        writer.writerow([option.id] + [option.label.get(lang, '') for lang in languages])
+
+    return out.getvalue()
+
+
+def parse_fieldoptions_csv(content, languages):
+    """
+    Read the options of a question from a CSV written as the export does
+
+    The header is the column id followed by languages enabled on the site; an empty id
+    asks for a new one, a given id must be a UUID and appear once.
+
+    :param content: The bytes of the file
+    :param languages: The languages enabled on the site
+    :return: A list of (id, labels) in the order of the file
+    """
+    try:
+        text = content.decode('utf-8')
+    except UnicodeDecodeError:
+        raise errors.InputValidationError("The file is not encoded in UTF-8")
+
+    reader = csv.reader(io.StringIO(text, newline=''))
+
+    header = None
+    options = []
+    seen = set()
+
+    try:
+        for row in reader:
+            if not any(cell.strip() for cell in row):
+                continue
+
+            if header is None:
+                header = [cell.strip() for cell in row]
+                langs = header[1:]
+                if header[0] != 'id' or not langs:
+                    raise errors.InputValidationError("The header must be id followed by language codes")
+
+                if len(set(langs)) != len(langs):
+                    raise errors.InputValidationError("A language appears twice in the header")
+
+                unknown = [lang for lang in langs if lang not in languages]
+                if unknown:
+                    raise errors.InputValidationError("Languages not enabled on the site: %s" % ', '.join(unknown))
+
+                continue
+
+            line = reader.line_num
+            if len(row) != len(header):
+                raise errors.InputValidationError("Line %d has %d columns instead of %d" % (line, len(row), len(header)))
+
+            option_id = row[0].strip()
+            if option_id:
+                if not re.match(requests.uuid_regexp, option_id):
+                    raise errors.InputValidationError("Line %d: the id is not a UUID" % line)
+
+                if option_id in seen:
+                    raise errors.InputValidationError("Line %d: the id appears twice" % line)
+
+                seen.add(option_id)
+
+            labels = {lang: value.strip() for lang, value in zip(langs, row[1:])}
+            if not any(labels.values()):
+                raise errors.InputValidationError("Line %d has no label" % line)
+
+            options.append((option_id, labels))
+    except csv.Error as e:
+        raise errors.InputValidationError("Line %d: %s" % (reader.line_num, e))
+
+    if header is None:
+        raise errors.InputValidationError("The file is empty")
+
+    return options
+
+
+def db_load_fieldoptions(session, tid, field_id, content, replace):
+    """
+    Transaction to load the options of a question from a CSV
+
+    The options of the file whose id the question already has get the labels of the file,
+    keeping everything else; the others are added with the id of the file or a new one.
+    Replacing, the file is the whole list of options, in its order; otherwise the new
+    options follow the ones of the question.
+
+    :param session: An ORM session
+    :param tid: The tenant ID
+    :param field_id: The ID of the question
+    :param content: The bytes of the CSV
+    :param replace: True to replace the options of the question, False to add to them
+    :return: The question
+    """
+    field = db_get_field_with_options(session, tid, field_id)
+    rows = parse_fieldoptions_csv(content, db_get_languages(session, tid))
+
+    current = db_get_fieldoptions(session, field.id)
+    by_id = {option.id: option for option in current}
+
+    # The options table is shared by every question of every site:
+    # an id already in use elsewhere cannot be taken
+    foreign = [option_id for option_id, _ in rows if option_id and option_id not in by_id]
+    if foreign and session.query(models.FieldOption.id).filter(models.FieldOption.id.in_(foreign)).first():
+        raise errors.InputValidationError("An id of the file belongs to another question")
+
+    order = [] if replace else [option.id for option in current]
+
+    for option_id, labels in rows:
+        option = by_id.get(option_id)
+        if option is None:
+            option = models.FieldOption()
+            if option_id:
+                option.id = option_id
+            option.field_id = field.id
+            option.label = {}
+            option.hint1 = {}
+            option.hint2 = {}
+            option.score_type = 'none'
+            option.trigger_receiver = []
+            session.add(option)
+            session.flush()
+            by_id[option.id] = option
+            order.append(option.id)
+        elif replace:
+            order.append(option.id)
+
+        option.label = {**option.label, **labels}
+
+    for idx, option_id in enumerate(order):
+        by_id[option_id].order = idx
+
+    if replace:
+        db_del(session,
+               models.FieldOption,
+               (models.FieldOption.field_id == field.id,
+                not_(models.FieldOption.id.in_(order))))
+
+        db_reset_default_option(session, field.id, order)
+
+    return field
+
+
+def db_reset_fieldoptions(session, tid, field_id):
+    """
+    Transaction to take away every option of a question
+
+    :param session: An ORM session
+    :param tid: The tenant ID
+    :param field_id: The ID of the question
+    :return: The question
+    """
+    field = db_get_field_with_options(session, tid, field_id)
+
+    db_del(session, models.FieldOption, models.FieldOption.field_id == field.id)
+
+    db_reset_default_option(session, field.id, [])
+
+    return field
+
+
+@transact
+def export_fieldoptions(session, tid, field_id):
+    field = db_get_field_with_options(session, tid, field_id)
+
+    return fieldoptions_to_csv(db_get_fieldoptions(session, field.id), db_get_languages(session, tid))
+
+
+@transact
+def load_fieldoptions(session, tid, field_id, content, replace, language):
+    field = db_load_fieldoptions(session, tid, field_id, content, replace)
+    session.flush()
+    session.expire_all()
+
+    return serialize_field(session, tid, field, language)
+
+
+@transact
+def reset_fieldoptions(session, tid, field_id, language):
+    field = db_reset_fieldoptions(session, tid, field_id)
+    session.flush()
+    session.expire_all()
+
+    return serialize_field(session, tid, field, language)
 
 
 def db_update_fieldattr(session, field_id, attr_name, attr_dict, language):
@@ -572,3 +799,40 @@ class FieldInstance(BaseHandler):
         Delete a field.
         """
         return delete_field(self.request.tid, field_id)
+
+
+class FieldOptionsCollection(BaseHandler):
+    """
+    The options of a question as a CSV: id followed by a label for each language
+    """
+    check_roles = 'admin'
+    invalidate_cache = True
+
+    def get(self, field_id):
+        """
+        Export the options
+        """
+        def write(content):
+            self.request.setHeader(b'Content-Type', b'text/csv; charset=utf-8')
+            self.request.setHeader(b'Content-Disposition', content_disposition_attachment('options.csv'))
+            return content
+
+        return export_fieldoptions(self.request.tid, field_id).addCallback(write)
+
+    def post(self, field_id):
+        """
+        Add the options of the file to the ones of the question
+        """
+        return load_fieldoptions(self.request.tid, field_id, self.request.content.read(), False, self.request.language)
+
+    def put(self, field_id):
+        """
+        Replace the options of the question with the ones of the file
+        """
+        return load_fieldoptions(self.request.tid, field_id, self.request.content.read(), True, self.request.language)
+
+    def delete(self, field_id):
+        """
+        Take away every option of the question
+        """
+        return reset_fieldoptions(self.request.tid, field_id, self.request.language)
