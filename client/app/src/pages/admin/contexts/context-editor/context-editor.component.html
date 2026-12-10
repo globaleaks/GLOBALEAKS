@@ -6,14 +6,12 @@
     }
   </ng-container>
   <ng-container actions>
-    @if (!nodeResolver.dataModel.show_contexts_in_alphabetical_order) {
-      <button type="button" class="btn btn-sm btn-primary" data-action="move-up" (click)="moveUp($event, index())" ngbTooltip="{{'Move up' | translate}}" [disabled]="index() === 0">
-        <i class="fa-solid fa-chevron-up"></i>
-      </button>
-      <button type="button" class="btn btn-sm btn-primary" data-action="move-down" (click)="moveDown($event, index())" ngbTooltip="{{'Move down' | translate}}" [disabled]="index() === contextsData().length - 1">
-        <i class="fa-solid fa-chevron-down"></i>
-      </button>
-    }
+    <button type="button" class="btn btn-sm btn-primary" data-action="move-up" (click)="moveUp($event, index())" ngbTooltip="{{'Move up' | translate}}" [disabled]="index() === 0">
+      <i class="fa-solid fa-chevron-up"></i>
+    </button>
+    <button type="button" class="btn btn-sm btn-primary" data-action="move-down" (click)="moveDown($event, index())" ngbTooltip="{{'Move down' | translate}}" [disabled]="index() === contextsData().length - 1">
+      <i class="fa-solid fa-chevron-down"></i>
+    </button>
   </ng-container>
   <ng-template #body>
     <div class="row">

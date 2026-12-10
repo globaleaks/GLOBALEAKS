@@ -45,7 +45,6 @@ export interface Attrs {
   min_time: LocalizedSetting;
   max_time: LocalizedSetting;
   regexp: Regexp;
-  display_alphabetically: DisplayAlphabetically;
   // The id of the option already chosen when a selectbox or a multichoice appears, or none
   default?: UnicodeSetting;
   text_shown_upon_negative_answer: LocalizedSetting;
@@ -103,12 +102,6 @@ export interface Regexp {
   name: string;
   type: string;
   value: string;
-}
-
-export interface DisplayAlphabetically {
-  name: string;
-  type: string;
-  value: boolean;
 }
 
 export interface TriggeredByOption {

@@ -37,7 +37,7 @@
                 @if (field().options.length < 10) {
                   <select id="{{fieldEntry()}}" [name]="fieldEntry()" class="form-control" [(ngModel)]="entry()['value']" [required]="entry().required_status" [attr.aria-label]="field().label | translate">
                     <option class="d-none" value="">Select an option</option>
-                    @for (option of field().options | orderBy:field().attrs.display_alphabetically.value ? 'label' : 'order'; track option; let index = $index) {
+                    @for (option of field().options | orderBy:'order'; track option; let index = $index) {
                       <option id="{{fieldEntry()}}-option-{{index}}" [value]="option.id">{{option.label}}</option>
                     }
                   </select>
@@ -45,7 +45,7 @@
                 @if (field().options.length >= 10) {
                   <div class="input-group" [class.d-block]="!entry()['value']">
                     <ng-select [attr.id]="fieldEntry()" class="w-75" [clearable]="false" [name]="fieldEntry()" [(ngModel)]="entry()['value']" [required]="entry().required_status" [ariaLabel]="field().label | translate">
-                      @for (option of field().options | orderBy:field().attrs.display_alphabetically.value ? 'label' : 'order'; track option) {
+                      @for (option of field().options | orderBy:'order'; track option) {
                         <ng-option [value]="option.id">{{option.label}}</ng-option>
                       }
                     </ng-select>
@@ -70,7 +70,7 @@
             }
             @case ('checkbox') {
               <div>
-                @for (option of field().options | orderBy:field().attrs.display_alphabetically.value ? 'label' : 'order'; track option; let index = $index) {
+                @for (option of field().options | orderBy:'order'; track option; let index = $index) {
                   <div>
                     <input id="{{fieldEntry() + '-option-' + index}}" [name]="fieldEntry()" class="form-control-input inputelinem form-check-input" [(ngModel)]="entry()[option.id]" value="{{option.id}}" [required]="entry().required_status" type="checkbox" />
                     <label for="{{fieldEntry() + '-option-' + index}}" ngbTooltip="{{option.hint1}}" [class.text-underline]="option.hint1">{{option.label}}</label>

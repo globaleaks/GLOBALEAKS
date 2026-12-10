@@ -268,14 +268,6 @@
           </div>
         }
         <div>
-          @if (field().type === 'checkbox' || field().type === 'selectbox' || field().type === 'multichoice') {
-            <div>
-              <div class="form-group">
-                <input [(ngModel)]="field().attrs.display_alphabetically.value" type="checkbox" [disabled]="!field().editable">
-                <label>{{ 'Display options alphabetically' | translate }}</label>
-              </div>
-            </div>
-          }
           @if (field().type === 'date' || field().type === 'daterange') {
             <div ngbTooltip="{{'Accept multiple file uploads' | translate}}">
               <div class="form-group">

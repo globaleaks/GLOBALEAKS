@@ -113,7 +113,6 @@ Disable the privacy panel
 Disable two factor authentication
 Disabled
 Disclaimer
-Display options alphabetically
 Download
 Download copy of the Privacy Policy
 Download the Tor Browser
@@ -375,7 +374,6 @@ Set up encryption by providing a PGP public key
 Settings
 Severity
 Show
-Show channels in alphabetical order
 Show recipients in alphabetical order
 Show the questionnaire navigation interface
 Sign up

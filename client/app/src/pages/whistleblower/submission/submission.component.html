@@ -1,7 +1,7 @@
 @if (submission) {
   @if (selectable_contexts.length && !submission.context) {
     <div>
-      <src-context-selection (selectContext)="selectContext($event)" [selectable_contexts]=selectable_contexts [contextsOrderPredicate]=contextsOrderPredicate></src-context-selection>
+      <src-context-selection (selectContext)="selectContext($event)" [selectable_contexts]=selectable_contexts></src-context-selection>
     </div>
   }
   @if (submission.context) {

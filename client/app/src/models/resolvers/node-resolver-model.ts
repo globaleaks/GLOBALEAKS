@@ -26,7 +26,6 @@ export class nodeResolverModel {
   password_change_period: number;
   pgp: boolean;
   rootdomain: string;
-  show_contexts_in_alphabetical_order: boolean;
   signup_tos1_enable: boolean;
   signup_tos2_enable: boolean;
   simplified_login: boolean;

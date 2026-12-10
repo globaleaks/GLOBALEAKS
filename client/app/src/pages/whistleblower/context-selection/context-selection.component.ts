@@ -17,6 +17,5 @@ export class ContextSelectionComponent {
   protected utilsService = inject(UtilsService);
 
   readonly selectable_contexts = input.required<Context[]>();
-  readonly contextsOrderPredicate = input.required<string>();
   readonly selectContext = output<any>();
 }

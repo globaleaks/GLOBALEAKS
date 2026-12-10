@@ -62,7 +62,6 @@ export class SubmissionComponent implements OnInit {
   done: boolean;
   uploads: Record<string, any> = {};
   questionnaire: Questionnaire;
-  contextsOrderPredicate: string = this.appDataService.public.node.show_contexts_in_alphabetical_order ? "name" : "order";
   selectable_contexts: Context[];
   show_steps_navigation_bar = false;
   receivedData: Flow[];

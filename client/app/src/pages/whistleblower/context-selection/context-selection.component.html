@@ -6,7 +6,7 @@
   </div>
 }
 <div id="SubmissionStepContext" class="row">
-  @for (context of (selectable_contexts()| orderBy:contextsOrderPredicate()); track context; let index = $index) {
+  @for (context of (selectable_contexts() | orderBy:'order'); track context; let index = $index) {
     <div id="context-{{index}}" (click)="selectContext.emit(context)" [class]="utilsService.getCardSize(selectable_contexts().length)" (keydown.enter)="selectContext.emit(context)" (keydown.space)="$event.preventDefault(); selectContext.emit(context)" tabindex="0" role="button">
       <div class="select-card">
         <div class="row">
