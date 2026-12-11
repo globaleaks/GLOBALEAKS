@@ -1,4 +1,4 @@
-@if ((['checkbox', 'fieldgroup', 'multichoice'].indexOf(field().type) === -1) && (['whistleblower_identity'].indexOf(field().template_id) === -1)) {
+@if ((['fieldgroup'].indexOf(field().type) === -1) && (['whistleblower_identity'].indexOf(field().template_id) === -1)) {
   <div id="{{fieldId}}" class="question">
     <label class="question-label" for="{{fieldId + '-input-' + 0}}">
       @if (field().label) {
@@ -46,7 +46,7 @@
     </div>
   </div>
 }
-@if ((['checkbox', 'fieldgroup', 'multichoice'].indexOf(field().type) !== -1) || (['whistleblower_identity'].indexOf(field().template_id) !== -1)) {
+@if ((['fieldgroup'].indexOf(field().type) !== -1) || (['whistleblower_identity'].indexOf(field().template_id) !== -1)) {
   <fieldset id="{{fieldId}}" class="question">
     @if (field().label) {
       <legend class="title">{{field().label|translate}}</legend>

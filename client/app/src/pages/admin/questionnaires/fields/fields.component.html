@@ -19,13 +19,13 @@
                 <span>{{ 'Multi-line text input' | translate }}</span>
               }
               @case ('selectbox') {
-                <span>{{ 'Selection box' | translate }}</span>
+                <span>{{ 'Single choice' | translate }}</span>
               }
               @case ('multichoice') {
-                <span>{{ 'Multiple choice input' | translate }}</span>
+                <span>{{ 'Single choice' | translate }}</span>
               }
               @case ('checkbox') {
-                <span>{{ 'Checkbox' | translate }}</span>
+                <span>{{ 'Multiple choice' | translate }}</span>
               }
               @case ('fileupload') {
                 <span>{{ 'Attachment' | translate }}</span>
@@ -117,10 +117,10 @@
                 <span>{{ 'Type' | translate }}</span>
                 <span>:</span>
               </label>
-              <select id="field-type-multi-{{field().id}}" name="type" class="form-select-custom" [(ngModel)]="field().type" required>
-                <option value="selectbox">{{ 'Selection box' | translate }}</option>
-                <option value="multichoice">{{ 'Multiple choice input' | translate }}</option>
-                <option value="checkbox">{{ 'Checkbox' | translate }}</option>
+              <!-- A multiple choice of the past asked for one answer: it is shown, and saved, as a single choice -->
+              <select id="field-type-multi-{{field().id}}" name="type" class="form-select-custom" [ngModel]="field().type === 'multichoice' ? 'selectbox' : field().type" (ngModelChange)="field().type = $event" required>
+                <option value="selectbox">{{ 'Single choice' | translate }}</option>
+                <option value="checkbox">{{ 'Multiple choice' | translate }}</option>
               </select>
             </div>
           }

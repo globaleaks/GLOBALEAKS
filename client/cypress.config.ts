@@ -18,9 +18,8 @@ export default defineConfig({
     "field_types": [
       "Single-line text input",
       "Multi-line text input",
-      "Selection box",
-      "Multiple choice input",
-      "Checkbox",
+      "Single choice",
+      "Multiple choice",
       "Attachment",
       "Terms of service",
       "Date",

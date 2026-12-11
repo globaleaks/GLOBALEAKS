@@ -33,50 +33,17 @@
               </div>
             }
             @case ('selectbox') {
-              <div>
-                @if (field().options.length < 10) {
-                  <select id="{{fieldEntry()}}" [name]="fieldEntry()" class="form-control" [(ngModel)]="entry()['value']" [required]="entry().required_status" [attr.aria-label]="field().label | translate">
-                    <option class="d-none" value="">Select an option</option>
-                    @for (option of field().options | orderBy:'order'; track option; let index = $index) {
-                      <option id="{{fieldEntry()}}-option-{{index}}" [value]="option.id">{{option.label}}</option>
-                    }
-                  </select>
-                }
-                @if (field().options.length >= 10) {
-                  <div class="input-group" [class.d-block]="!entry()['value']">
-                    <ng-select [attr.id]="fieldEntry()" class="w-75" [clearable]="false" [name]="fieldEntry()" [(ngModel)]="entry()['value']" [required]="entry().required_status" [ariaLabel]="field().label | translate">
-                      @for (option of field().options | orderBy:'order'; track option) {
-                        <ng-option [value]="option.id">{{option.label}}</ng-option>
-                      }
-                    </ng-select>
-                    @if (entry()['value']) {
-                      <button type="button" class="btn-plain" (click)="entry()['value']='';" [disabled]="!entry()['value']">
-                        <i class="input-group-text cross-padding fa-solid fa-circle-xmark"></i>
-                      </button>
-                    }
-                  </div>
-                }
-              </div>
+              <ng-container *ngTemplateOutlet="singleChoice" />
             }
             @case ('multichoice') {
-              <div>
-                @for (option of field().options | orderBy:'order'; track option; let innerindex = $index) {
-                  <div>
-                    <input [name]="fieldEntry()" id="{{fieldEntry() + '-option-' + innerindex}}" class="form-control-inputform-check-input" type="radio" [(ngModel)]="entry()['value']" value="{{option.id}}" [required]="field().required" />
-                    <label for="{{fieldEntry() + '-option-' + innerindex}}" ngbTooltip="{{option.hint1}}" [class.text-underline]="option.hint1">{{option.label}}</label>
-                  </div>
-                }
-              </div>
+              <ng-container *ngTemplateOutlet="singleChoice" />
             }
             @case ('checkbox') {
-              <div>
-                @for (option of field().options | orderBy:'order'; track option; let index = $index) {
-                  <div>
-                    <input id="{{fieldEntry() + '-option-' + index}}" [name]="fieldEntry()" class="form-control-input inputelinem form-check-input" [(ngModel)]="entry()[option.id]" value="{{option.id}}" [required]="entry().required_status" type="checkbox" />
-                    <label for="{{fieldEntry() + '-option-' + index}}" ngbTooltip="{{option.hint1}}" [class.text-underline]="option.hint1">{{option.label}}</label>
-                  </div>
-                }
-              </div>
+              <ng-select [attr.id]="fieldEntry()" class="w-75" [items]="field().options | orderBy:'order'" bindLabel="label" bindValue="id" [multiple]="true" [closeOnSelect]="false" [name]="fieldEntry()" [ngModel]="checkedOptions" (ngModelChange)="setCheckedOptions($event)" [required]="entry().required_status" [ariaLabel]="field().label | translate">
+                <ng-template ng-option-tmp let-item="item">
+                  <ng-container *ngTemplateOutlet="choiceOption; context: {$implicit: item}" />
+                </ng-template>
+              </ng-select>
             }
             @case ('date') {
               <div>
@@ -224,7 +191,7 @@
   @if (field().type !== 'inputbox' && field().type !== 'textarea' && entry().required_status && (displayErrors() || validateUploadSubmission())) {
     <div class="text-danger">{{'This field is mandatory'|translate}}</div>
   }
-  @if (field().type === 'selectbox') {
+  @if (['selectbox', 'multichoice', 'checkbox'].indexOf(field().type) !== -1) {
     <div>
       @for (option of field().options; track option) {
         <div>
@@ -247,3 +214,21 @@
     </div>
   }
 </div>
+
+<!-- Every question with options is a drop-down: one answer for a selection box
+     and a multiple choice, as many as wished for a checkbox. -->
+<ng-template #singleChoice>
+  <ng-select [attr.id]="fieldEntry()" class="w-75" [items]="field().options | orderBy:'order'" bindLabel="label" bindValue="id" [name]="fieldEntry()" [ngModel]="entry()['value'] || null" (ngModelChange)="entry()['value'] = $event || ''" [required]="entry().required_status" [ariaLabel]="field().label | translate">
+    <ng-template ng-option-tmp let-item="item">
+      <ng-container *ngTemplateOutlet="choiceOption; context: {$implicit: item}" />
+    </ng-template>
+  </ng-select>
+</ng-template>
+
+<!-- An option in the list, with the hint that helps to choose it -->
+<ng-template #choiceOption let-option>
+  <div class="text-wrap">{{option.label}}</div>
+  @if (option.hint1) {
+    <div class="small text-wrap">{{option.hint1}}</div>
+  }
+</ng-template>

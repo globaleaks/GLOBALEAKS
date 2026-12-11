@@ -88,6 +88,19 @@ def db_load_default_fields(session):
         db_create_field(session, 1, question, None)
 
 
+def db_update_field_types(session):
+    """
+    Transaction turning the multiple choice questions of the past into
+    single choices: both keep one answer, the id of the option chosen,
+    so the answers already given stay as they are.
+
+    :param session: An ORM session
+    """
+    session.query(models.Field) \
+           .filter(models.Field.type == 'multichoice') \
+           .update({'type': 'selectbox'}, synchronize_session=False)
+
+
 def db_load_defaults(session):
     """
     Transaction for updating application defaults

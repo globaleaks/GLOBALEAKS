@@ -8,7 +8,8 @@ import {Step} from "@app/models/whistleblower/wb-tip-data";
 import {Field} from "@app/models/resolvers/field-template-model";
 import {NgbTooltipModule} from "@ng-bootstrap/ng-bootstrap";
 import {WhistleblowerIdentityFieldComponent} from "../fields/whistleblower-identity-field/whistleblower-identity-field.component";
-import {NgSelectComponent, NgOptionComponent} from "@ng-select/ng-select";
+import {NgSelectComponent, NgOptionTemplateDirective} from "@ng-select/ng-select";
+import {NgTemplateOutlet} from "@angular/common";
 import {MarkdownComponent} from "ngx-markdown";
 import {VoiceRecorderComponent} from "@app/shared/partials/voice-recorder/voice-recorder.component";
 import {RFileUploadButtonComponent} from "@app/shared/partials/rfile-upload-button/r-file-upload-button.component";
@@ -23,7 +24,7 @@ import {AutoExpandDirective} from "@app/shared/directive/auto-expand.directive";
     templateUrl: "./form-field-input.component.html",
     viewProviders: [{ provide: ControlContainer, useExisting: NgForm }],
     standalone: true,
-    imports: [AutoExpandDirective, FormsModule, forwardRef(() => WhistleblowerIdentityFieldComponent), NgbTooltipModule, NgSelectComponent, NgOptionComponent, NgbInputDatepicker, MarkdownComponent, VoiceRecorderComponent, RFileUploadButtonComponent, forwardRef(() => FormComponent), TranslatePipe, StripHtmlPipe, OrderByPipe]
+    imports: [AutoExpandDirective, FormsModule, forwardRef(() => WhistleblowerIdentityFieldComponent), NgbTooltipModule, NgSelectComponent, NgOptionTemplateDirective, NgTemplateOutlet, NgbInputDatepicker, MarkdownComponent, VoiceRecorderComponent, RFileUploadButtonComponent, forwardRef(() => FormComponent), TranslatePipe, StripHtmlPipe, OrderByPipe]
 })
 export class FormFieldInputComponent implements OnInit {
   private fieldUtilitiesService = inject(FieldUtilitiesService);
@@ -52,6 +53,7 @@ export class FormFieldInputComponent implements OnInit {
   input_end_date: NgbDateStruct;
   validator: string | RegExp;
   rows: Step;
+  checkedOptions: string[] = [];
   dateRange: { start: string, end: string } = {"start": "", "end": ""};
   dateOptions1: NgbDateStruct;
   dateOptions2: NgbDateStruct;
@@ -81,6 +83,9 @@ export class FormFieldInputComponent implements OnInit {
         this.validator = validator_regex;
       }
     }
+    if (this.field().type === "checkbox") {
+      this.checkedOptions = this.field().options.filter((option: any) => this.entry()[option.id]).map((option: any) => option.id);
+    }
     if (this.field().type === "date") {
       if (this.field().attrs.min_date) {
         this.dateOptions.min_date = this.field().attrs.min_date.value;
@@ -96,6 +101,15 @@ export class FormFieldInputComponent implements OnInit {
       if (this.field().attrs.max_date) {
         this.dateOptions2 = this.field().attrs.max_date.value;
       }
+    }
+  }
+
+  // A checkbox keeps one flag per option in its entry; its drop-down reads
+  // and writes the list of the ticked ones.
+  setCheckedOptions(ids: string[]) {
+    this.checkedOptions = ids;
+    for (const option of this.field().options) {
+      this.entry()[option.id] = ids.includes(option.id);
     }
   }
 

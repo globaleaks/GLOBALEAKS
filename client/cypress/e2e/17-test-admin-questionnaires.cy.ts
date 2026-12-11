@@ -12,7 +12,7 @@ describe("admin add, configure and delete questionnaires", () => {
     cy.get("select[name='new_field.type']").first().select(question_id);
     cy.get("#add-field-btn").first().click();
 
-    if (["Checkbox", "Selection box"].indexOf(question_type) === 0) {
+    if (question_type === "Multiple choice") {
       cy.get('.fieldBox').should('be.visible');
       cy.contains('span', question_type).as('questionType').should('be.visible');
       cy.get('@questionType').click();

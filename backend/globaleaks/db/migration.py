@@ -15,7 +15,7 @@ except ImportError:
 
 from globaleaks import __version__, models, \
     DATABASE_VERSION, FIRST_DATABASE_VERSION_SUPPORTED, LANGUAGES_SUPPORTED_CODES
-from globaleaks.db.appdata import load_appdata, db_load_defaults
+from globaleaks.db.appdata import load_appdata, db_load_defaults, db_update_field_types
 from globaleaks.orm import db_log
 from globaleaks.db.migrations.recover_receipts import db_mark_invalidated_receipts
 
@@ -119,6 +119,8 @@ def perform_data_update(db_file):
                 config.update_defaults(session, tid, appdata)
 
             db_load_defaults(session)
+
+            db_update_field_types(session)
 
             session.query(models.Config).filter_by(var_name='version') \
                    .update({'value': __version__, 'update_date': now})
