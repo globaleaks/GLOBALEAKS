@@ -135,7 +135,7 @@
       },
       "max_len": {
        "type": "int",
-       "value": "4096",
+       "value": "0",
        "name": "max_len"
       }
      },

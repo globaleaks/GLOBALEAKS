@@ -567,7 +567,7 @@ def _validate_text_entry(field, field_type, value):
     if len(value) < min_len:
         raise errors.InputValidationError("Answer is shorter than the minimum allowed length")
 
-    if 0 <= max_len < len(value):
+    if 0 < max_len < len(value):
         raise errors.InputValidationError("Answer exceeds the maximum allowed length")
 
     if field_type != 'inputbox':

@@ -58,6 +58,7 @@ describe("every type of question is asked, answered and read", () => {
     cy.get("#step-0-field-1-0-input-0").clear().type("12345");
 
     cy.get("#step-0-field-2-0-input-0").type("A long answer, on several lines.");
+    cy.get("#step-0-field-2-0-input-0").should("have.value", "A long answer, on several lines.");
 
     cy.get("#step-0-field-3-0-input-0-option-0").check();
     cy.get("#step-0-field-3-0-input-0-option-1").check();
