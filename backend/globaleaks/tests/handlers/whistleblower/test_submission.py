@@ -474,6 +474,13 @@ class TestAnswersConstraintsValidation(unittest.TestCase):
                           submission.db_validate_submission_answers,
                           steps, {F_TEXT: [{'value': 'too-long'}]})
 
+    def test_zero_max_len_does_not_limit_text_answers(self):
+        for field_type in ('inputbox', 'textarea'):
+            field = {'id': F_TEXT, 'type': field_type, 'children': [],
+                     'attrs': {'max_len': {'value': '0'}}}
+            answers = {F_TEXT: [{'value': 'a' * 4097}]}
+            submission.db_validate_submission_answers([{'children': [field]}], answers)
+
     def test_text_shorter_than_min_len_is_rejected(self):
         steps = schema_with_constraints()
         self.assertRaises(errors.InputValidationError,

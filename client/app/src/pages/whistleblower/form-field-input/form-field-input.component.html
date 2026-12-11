@@ -11,7 +11,7 @@
           @switch (field().type) {
             @case ('textarea') {
               <div>
-                <textarea id="{{fieldEntry()}}" [name]=fieldEntry() class="form-control" [minlength]="field().attrs.min_len.value" [maxlength]="field().attrs.max_len.value" [(ngModel)]="entry()['value']" [required]="entry().required_status" #textarea="ngModel" [attr.aria-label]="field().label" [placeholder]="field().placeholder" srcAutoExpand></textarea>
+                <textarea id="{{fieldEntry()}}" [name]=fieldEntry() class="form-control" [minlength]="field().attrs.min_len.value" [maxlength]="field().attrs.max_len.value > 0 ? field().attrs.max_len.value : null" [(ngModel)]="entry()['value']" [required]="entry().required_status" #textarea="ngModel" [attr.aria-label]="field().label" [placeholder]="field().placeholder" srcAutoExpand></textarea>
                 @if (entry()['value']) {
                   <div class="clearfix">
                     @if (entry()['value'].length && field().attrs.max_len.value > 0 && (field().attrs.max_len.value - entry()['value'].length) <= 50) {
@@ -177,7 +177,7 @@
             }
             @default {
               <div>
-                <input id="{{fieldEntry()}}" [name]="fieldEntry()" class="form-control" [(ngModel)]="entry()['value']" [minlength]="field().attrs.min_len.value" [maxlength]="field().attrs.max_len.value" [required]=entry().required_status #defaultinput="ngModel" [pattern]="validator" [placeholder]="field().placeholder" [attr.aria-label]="field().label" type="text" />
+                <input id="{{fieldEntry()}}" [name]="fieldEntry()" class="form-control" [(ngModel)]="entry()['value']" [minlength]="field().attrs.min_len.value" [maxlength]="field().attrs.max_len.value > 0 ? field().attrs.max_len.value : null" [required]=entry().required_status #defaultinput="ngModel" [pattern]="validator" [placeholder]="field().placeholder" [attr.aria-label]="field().label" type="text" />
                 <div class="clearfix">
                   @if (entry()['value'] && defaultinput?.errors?.['pattern'] && entry()['value'].length && entry()['value'].length>0 && field().attrs.input_validation.value === 'custom') {
                     <div class="text-danger">{{'The specified input is not valid.'}}</div>

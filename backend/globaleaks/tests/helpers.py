@@ -852,7 +852,7 @@ class TestGL(unittest.TestCase):
         except (TypeError, ValueError):
             max_len = -1
 
-        return {'value': text[:max_len] if 0 <= max_len < len(text) else text}
+        return {'value': text[:max_len] if 0 < max_len < len(text) else text}
 
     def fill_random_field_recursively(self, answers, field):
         field_type = field['type']
