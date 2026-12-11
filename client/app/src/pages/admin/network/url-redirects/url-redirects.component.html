@@ -1,4 +1,4 @@
-<app-paginated-interface [mode]="'table'" [items]="redirectData" [orderBy]="'path1'">
+<app-paginated-interface class="rows-as-cards" [mode]="'table'" [items]="redirectData" [orderBy]="'path1'">
   <ng-template #toolbar>
     <button type="button" class="btn btn-primary show-add-redirect-btn" (click)="toggleAddRedirect()">
       <i class="fa-solid fa-plus"></i>
@@ -42,8 +42,8 @@
   </ng-template>
   <ng-template #content let-item="item">
     <tr>
-      <td>{{ item.path1 }}</td>
-      <td>{{ item.path2 }}</td>
+      <td [attr.data-label]="'From' | translate">{{ item.path1 }}</td>
+      <td [attr.data-label]="'To' | translate">{{ item.path2 }}</td>
       <td>
         <button class="btn btn-sm btn-outline-danger" id="delete_redirect" (click)="deleteRedirect(item)">
           <i class="fa-solid fa-trash"></i>

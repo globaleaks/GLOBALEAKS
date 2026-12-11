@@ -3,7 +3,7 @@
   <button type="button" class="btn-close" (click)="cancel()" [attr.aria-label]="'Close' | translate"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></button>
 </div>
 <div class="modal-body">
-  <app-paginated-interface [mode]="'table'" [items]="table.result" [itemsPerPage]="10" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
+  <app-paginated-interface class="rows-as-cards" [mode]="'table'" [items]="table.result" [itemsPerPage]="10" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
     <ng-template #header>
       <tr>
         <th scope="col" appTableHeader [state]="table" [label]="'User' | translate" sortBy="user"></th>
@@ -39,13 +39,13 @@
   <tr [class.expandable-row]="isExpandable(entry)"
       [class.expandable-row-open]="isExpanded(entry)"
       (click)="isExpandable(entry) ? toggle(entry) : null">
-    <td>{{entry.user}}</td>
-    <td>
+    <td [attr.data-label]="'User' | translate">{{entry.user}}</td>
+    <td [attr.data-label]="'Type' | translate">
       <span class="badge bg-light text-dark">
         <span [class]="getTypeDotColor(entry.type)"><i class="fa-solid fa-circle-dot"></i></span> <span>{{entry.action}}</span>
       </span>
     </td>
-    <td>{{entry.timestamp | date:'dd-MM-yyyy HH:mm:ss'}}</td>
+    <td [attr.data-label]="'Date' | translate">{{entry.timestamp | date:'dd-MM-yyyy HH:mm:ss'}}</td>
     <td class="text-end">
       @if (isExpandable(entry)) {
         <button type="button" class="btn btn-sm btn-outline-secondary" data-action="toggle"

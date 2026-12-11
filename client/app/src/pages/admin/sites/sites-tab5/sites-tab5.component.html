@@ -1,4 +1,4 @@
-<app-paginated-interface [mode]="'table'" [hoverRows]="true" [items]="table.result" [itemsPerPage]="20" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
+<app-paginated-interface class="rows-as-cards" [mode]="'table'" [hoverRows]="true" [items]="table.result" [itemsPerPage]="20" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
   <ng-template #toolbar>
     <button class="btn btn-primary add-exchange-btn" type="button" (click)="toggleAddExchange()">
       <i class="fa-solid fa-plus"></i>
@@ -87,12 +87,12 @@
   </ng-template>
   <ng-template #content let-row="item" let-index="index">
     <tr class="exchange-row expandable-row" [class.expandable-row-open]="expandedId === row.exchange.id" [attr.data-cy]="'exchange-' + index" (click)="onRowClick(row, $event)">
-      <td>{{ row.type_label }}</td>
-      <td>{{ row.mode_label }}</td>
-      <td>{{ row.source_name }}</td>
-      <td>{{ row.target_name }}</td>
-      <td>{{ row.owner_name }}</td>
-      <td>{{ row.channel_name }}</td>
+      <td [attr.data-label]="'Type' | translate">{{ row.type_label }}</td>
+      <td [attr.data-label]="'Mode' | translate">{{ row.mode_label }}</td>
+      <td [attr.data-label]="'From' | translate">{{ row.source_name }}</td>
+      <td [attr.data-label]="'To' | translate">{{ row.target_name }}</td>
+      <td [attr.data-label]="'Data owner' | translate">{{ row.owner_name }}</td>
+      <td [attr.data-label]="'Channel' | translate">{{ row.channel_name }}</td>
       <td class="text-end">
         <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" (click)="removeExchange(row)">
           <span>{{ 'Delete' | translate }}</span>

@@ -18,7 +18,7 @@
   </div>
   <div class="row mt-2">
     <div class="col-md-12">
-      <app-paginated-interface [mode]="'table'" [hoverRows]="true" [items]="iarResolver.dataModel" [orderBy]="'request_date'" [orderDesc]="true">
+      <app-paginated-interface class="rows-as-cards" [mode]="'table'" [hoverRows]="true" [items]="iarResolver.dataModel" [orderBy]="'request_date'" [orderDesc]="true">
         <ng-template #header>
           <tr>
             <th scope="col">{{'Request date'|translate}}</th>
@@ -32,13 +32,13 @@
         </ng-template>
         <ng-template #content let-iar="item" let-index="index">
           <tr id="iar-{{index}}">
-            <td>{{iar.request_date | date:'dd-MM-yyyy HH:mm'}}</td>
-            <td>{{iar.submission_progressive}}</td>
-            <td>{{iar.submission_date | date:'dd-MM-yyyy HH:mm'}}</td>
-            <td>{{usersNames[iar.request_user_id] || iar.request_user_id}}</td>
-            <td>{{iar.request_motivation}}</td>
-            <td>{{iar.reply_motivation}}</td>
-            <td>
+            <td [attr.data-label]="'Request date' | translate">{{iar.request_date | date:'dd-MM-yyyy HH:mm'}}</td>
+            <td [attr.data-label]="'ID' | translate">{{iar.submission_progressive}}</td>
+            <td [attr.data-label]="'Report date' | translate">{{iar.submission_date | date:'dd-MM-yyyy HH:mm'}}</td>
+            <td [attr.data-label]="'User' | translate">{{usersNames[iar.request_user_id] || iar.request_user_id}}</td>
+            <td [attr.data-label]="'Request motivation' | translate">{{iar.request_motivation}}</td>
+            <td [attr.data-label]="'Reply motivation' | translate">{{iar.reply_motivation}}</td>
+            <td [attr.data-label]="'Authorization' | translate">
               <div>
                 @switch (iar.reply) {
                   @case ('authorized') {

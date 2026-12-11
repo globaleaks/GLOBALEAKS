@@ -47,7 +47,7 @@ describe("pages on a phone and on a tablet", () => {
     cy.login_admin();
     checkPages(["/#/admin/home", "/#/admin/settings", "/#/admin/users", "/#/admin/channels", "/#/admin/questionnaires",
       "/#/admin/notifications", "/#/admin/network", "/#/admin/sites", "/#/admin/casemanagement", "/#/admin/statistics",
-      "/#/admin/auditlog"]);
+      "/#/admin/sites?tab=exchanges", "/#/admin/network?tab=url_redirects", "/#/admin/support", "/#/admin/auditlog"]);
     for (const tab of ["users", "reports", "scheduled_jobs"]) {
       cy.get(`[data-cy=${tab}]`).click();
       checkWidth();
@@ -55,9 +55,15 @@ describe("pages on a phone and on a tablet", () => {
     cy.logout();
   });
 
+  it("should fit the requests of the custodian", () => {
+    cy.login_custodian();
+    checkPages(["/#/custodian/requests"]);
+    cy.logout();
+  });
+
   it("should fit the statistics of the analyst", () => {
     cy.login_analyst();
-    checkPages(["/#/analyst/statistics"]);
+    checkPages(["/#/analyst/statistics", "/#/analyst/statistics?tab=statistical_reports"]);
     cy.logout();
   });
 });

@@ -1,6 +1,6 @@
 <div class="config-section reveal">
   @if (filterOptions) {
-  <app-paginated-interface [mode]="'table'" [hoverRows]="true" [items]="table.result" [itemsPerPage]="20"
+  <app-paginated-interface class="rows-as-cards" [mode]="'table'" [hoverRows]="true" [items]="table.result" [itemsPerPage]="20"
     [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
     <ng-template #toolbar>
       <button class="btn btn-sm btn-primary show-add-report-btn" (click)="toggleAddReport()">
@@ -97,9 +97,9 @@
     <ng-template #content let-row="item" let-index="index">
       <tr class="reportList expandable-row" [attr.data-cy]="'statistical-report-' + index"
         [class.expandable-row-open]="expandedReportId === row.id" (click)="onRowClick(row, $event)">
-        <td>{{ row.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
-        <td>{{ row.label }}</td>
-        <td>{{ row.template }}</td>
+        <td [attr.data-label]="'Creation date' | translate">{{ row.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
+        <td [attr.data-label]="'Title' | translate">{{ row.label }}</td>
+        <td [attr.data-label]="'Template' | translate">{{ row.template }}</td>
         <td class="text-end">
           <button type="button" class="btn btn-sm btn-outline-danger" name="delete_report" id="delete_report" (click)="deleteReport(row)">
             <span>{{ 'Delete' | translate }}</span>

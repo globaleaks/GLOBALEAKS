@@ -11,7 +11,7 @@
 </div>
 <div class="row mt-2">
   <div class="col-md-12">
-    <app-paginated-interface [mode]="'table'" [hoverRows]="true" [items]="table.result" [itemsPerPage]="20" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
+    <app-paginated-interface class="rows-as-cards" [mode]="'table'" [hoverRows]="true" [items]="table.result" [itemsPerPage]="20" [orderBy]="table.orderBy" [orderDesc]="table.orderDesc">
       <ng-template #header>
         <tr>
           @if (nodeResolver.dataModel.root_tenant) {
@@ -28,7 +28,7 @@
       <ng-template #content let-request="item" let-index="index">
         <tr class="support-request-row expandable-row" [attr.data-cy]="'support-request-' + index" [class.expandable-row-open]="expandedRequestId === request.id" [class.fw-bold]="hasUnreadUserMessages(request)" (click)="onRowClick(request, $event)">
           @if (nodeResolver.dataModel.root_tenant) {
-            <td>
+            <td [attr.data-label]="'Site' | translate">
               @if (canReachTenant()) {
                 <a [routerLink]="['/admin/sites']" [queryParams]="{id: request.tid}">{{ request.tid }}</a>
               } @else {
@@ -36,10 +36,10 @@
               }
             </td>
           }
-          <td>{{ request.progressive }}</td>
-          <td>{{ request.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
-          <td>{{ request.update_date | date:'dd-MM-yyyy HH:mm' }}</td>
-          <td>
+          <td [attr.data-label]="'ID' | translate">{{ request.progressive }}</td>
+          <td [attr.data-label]="'Creation date' | translate">{{ request.creation_date | date:'dd-MM-yyyy HH:mm' }}</td>
+          <td [attr.data-label]="'Last update' | translate">{{ request.update_date | date:'dd-MM-yyyy HH:mm' }}</td>
+          <td [attr.data-label]="'Username' | translate">
             @if (canReachAuthor(request) && isLocalAuthor(request)) {
               <a [routerLink]="['/admin/users']" [queryParams]="{id: request.author_id}">{{ request.author_username }}</a>
             } @else if (canReachAuthor(request)) {
@@ -48,7 +48,7 @@
               {{ request.author_username }}
             }
           </td>
-          <td><span class="badge" [ngClass]="statusClass(request.status)">{{ statusLabel(request.status) | translate }}</span></td>
+          <td [attr.data-label]="'Status' | translate"><span class="badge" [ngClass]="statusClass(request.status)">{{ statusLabel(request.status) | translate }}</span></td>
           <td class="text-end">
             <button type="button" class="btn btn-sm btn-outline-danger" data-cy="delete-support-request" (click)="deleteRequest(request)">
               <span>{{ 'Delete' | translate }}</span>

@@ -2096,9 +2096,8 @@ body .dropdown-visible > div.multiselect-dropdown > div > span.dropdown-btn {
 
   .rows-as-cards .paginated-table thead tr {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    overflow: auto hidden;
-    scrollbar-width: thin;
   }
 
   .rows-as-cards .paginated-table thead th {
@@ -2167,15 +2166,31 @@ body .dropdown-visible > div.multiselect-dropdown > div > span.dropdown-btn {
     color: var(--gl-text-secondary);
   }
 
-  .rows-as-cards .paginated-table tbody td:not([data-label]) {
+  .rows-as-cards .paginated-table tbody td:first-child:not(:only-child, [data-label]) {
     font-weight: bold;
+  }
+
+  .rows-as-cards .paginated-table tbody tr.expandable-row-open {
+    margin-bottom: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .rows-as-cards .paginated-table tbody tr.expandable-detail {
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .rows-as-cards .paginated-table tbody tr.expandable-detail > td {
+    display: block;
   }
 
   .rows-as-cards .paginated-table tbody td:empty {
     display: none;
   }
 
-  .rows-as-cards .paginated-table tbody td > div {
+  .rows-as-cards .paginated-table tbody td[data-label] > div {
     display: flex;
     column-gap: 0.5rem;
   }
@@ -2190,7 +2205,7 @@ th .icon-action {
 }
 
 @media (width < 768px) {
-  src-tabs > .nav-tabs {
+  .nav-tabs {
     flex-wrap: nowrap;
     overflow: auto hidden;
     border-bottom: 0;
@@ -2198,18 +2213,18 @@ th .icon-action {
     scrollbar-width: thin;
   }
 
-  src-tabs > .nav-tabs .nav-item {
+  .nav-tabs .nav-item {
     flex: 1 1 auto;
   }
 
-  src-tabs > .nav-tabs .nav-link {
+  .nav-tabs .nav-link {
     width: 100%;
     height: 100%;
     margin-bottom: 0;
     padding-inline: 0.5rem;
   }
 
-  src-tabs > .nav-tabs .nav-link:focus-visible {
+  .nav-tabs .nav-link:focus-visible {
     outline-offset: -3px !important;
   }
 }
